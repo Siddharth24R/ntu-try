@@ -1,0 +1,59 @@
+package com.ntu.loadbalancer;
+
+import javafx.application.Application;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Main application entry point
+ * Initializes the JavaFX application and loads the login screen
+ * 
+ * SOFT40051 - Cloud Load Balancer
+ * Author: [Your Name]
+ * Student ID: [Your Student ID]
+ */
+public class Main extends Application {
+    
+    private static final Logger logger = LoggerFactory.getLogger(Main.class);
+    
+    @Override
+    public void start(Stage primaryStage) {
+        try {
+            // Load login screen
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/fxml/login.fxml")
+            );
+            Parent root = loader.load();
+            
+            // Set up the scene
+            Scene scene = new Scene(root, 800, 600);
+            
+            // Configure stage
+            primaryStage.setTitle("Cloud Load Balancer - NTU SOFT40051");
+            primaryStage.setScene(scene);
+            primaryStage.setResizable(false);
+            primaryStage.show();
+            
+            logger.info("Application started successfully");
+            
+        } catch (Exception e) {
+            logger.error("Failed to start application", e);
+            e.printStackTrace();
+        }
+    }
+    
+    @Override
+    public void stop() {
+        logger.info("Application shutting down");
+        // Clean up resources here
+        // Close database connections, MQTT clients, etc.
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}

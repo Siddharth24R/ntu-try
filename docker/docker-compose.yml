@@ -1,0 +1,128 @@
+version: '3.8'
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: loadbalancer_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: root_password_123
+      MYSQL_DATABASE: loadbalancer_db
+      MYSQL_USER: loadbalancer_user
+      MYSQL_PASSWORD: loadbalancer_pass
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./mysql/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - loadbalancer_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MQTT Broker (Eclipse Mosquitto)
+  mqtt:
+    image: eclipse-mosquitto:2.0
+    container_name: loadbalancer_mqtt
+    restart: always
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mqtt_data:/mosquitto/data
+      - mqtt_logs:/mosquitto/log
+    networks:
+      - loadbalancer_network
+    healthcheck:
+      test: ["CMD", "mosquitto_sub", "-t", "$$SYS/#", "-C", "1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # File Server 1
+  fileserver1:
+    image: ubuntu:latest
+    container_name: loadbalancer_fileserver1
+    restart: always
+    command: tail -f /dev/null
+    volumes:
+      - fileserver1_data:/data
+    networks:
+      - loadbalancer_network
+    ports:
+      - "2222:22"
+
+  # File Server 2
+  fileserver2:
+    image: ubuntu:latest
+    container_name: loadbalancer_fileserver2
+    restart: always
+    command: tail -f /dev/null
+    volumes:
+      - fileserver2_data:/data
+    networks:
+      - loadbalancer_network
+    ports:
+      - "2223:22"
+
+  # File Server 3
+  fileserver3:
+    image: ubuntu:latest
+    container_name: loadbalancer_fileserver3
+    restart: always
+    command: tail -f /dev/null
+    volumes:
+      - fileserver3_data:/data
+    networks:
+      - loadbalancer_network
+    ports:
+      - "2224:22"
+
+  # File Server 4
+  fileserver4:
+    image: ubuntu:latest
+    container_name: loadbalancer_fileserver4
+    restart: always
+    command: tail -f /dev/null
+    volumes:
+      - fileserver4_data:/data
+    networks:
+      - loadbalancer_network
+    ports:
+      - "2225:22"
+
+  # Jenkins CI/CD (Optional - for Commendation+)
+  jenkins:
+    image: jenkins/jenkins:lts
+    container_name: loadbalancer_jenkins
+    restart: always
+    user: root
+    ports:
+      - "8080:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins_data:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks:
+      - loadbalancer_network
+    environment:
+      - JAVA_OPTS=-Djenkins.install.runSetupWizard=false
+
+networks:
+  loadbalancer_network:
+    driver: bridge
+
+volumes:
+  mysql_data:
+  mqtt_data:
+  mqtt_logs:
+  fileserver1_data:
+  fileserver2_data:
+  fileserver3_data:
+  fileserver4_data:
+  jenkins_data:
