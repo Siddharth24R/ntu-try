@@ -1,354 +1,456 @@
-# 📁 Visual File Placement Guide
+# 📁 SOFT40051 Cloud Load Balancer - File Structure Guide
 
-## Your Current Folder Structure (From Screenshots)
+**Current Project Location**: `A:\Projects\VS - Code\Building\cloud-loadbalance\`
+
+---
+
+## ✅ CURRENT WORKING STRUCTURE
+
+Your project structure **RIGHT NOW** (November 23, 2025):
 
 ```
-A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\
-├── docker/          (exists ✓)
-├── src/             (exists ✓)
-│   └── main/        (exists ✓)
-│       └── java/    (exists ✓)
-│           └── test/  (exists ✓)
-├── jsx              (you have this)
-├── pom              (you have this)
-└── README           (you have this)
+A:\Projects\VS - Code\Building\cloud-loadbalance\
+├── pom.xml                                        ✅ EXISTS
+├── loadbalancer.db                                ✅ EXISTS (created after first run)
+├── cleanup-db.ps1                                 ✅ EXISTS (database utility)
+│
+├── src/
+│   ├── main/
+│   │   ├── java/
+│   │   │   └── com/
+│   │   │       └── ntu/
+│   │   │           └── loadbalancer/
+│   │   │               ├── Main.java                          ✅ EXISTS
+│   │   │               │
+│   │   │               ├── models/
+│   │   │               │   ├── User.java                      ✅ EXISTS
+│   │   │               │   └── Role.java                      ✅ EXISTS
+│   │   │               │
+│   │   │               ├── security/
+│   │   │               │   └── PasswordUtil.java              ✅ EXISTS
+│   │   │               │
+│   │   │               ├── database/
+│   │   │               │   └── SQLiteManager.java             ✅ EXISTS
+│   │   │               │
+│   │   │               ├── controllers/
+│   │   │               │   ├── LoginController.java           ✅ EXISTS
+│   │   │               │   └── DashboardController.java       ✅ EXISTS
+│   │   │               │
+│   │   │               └── utils/
+│   │   │                   └── DatabaseUtil.java              ✅ EXISTS
+│   │   │
+│   │   └── resources/
+│   │       ├── fxml/
+│   │       │   ├── login.fxml                                ✅ EXISTS
+│   │       │   └── dashboard.fxml                            ✅ EXISTS
+│   │       │
+│   │       └── logback.xml                                   ✅ EXISTS (logging config)
+│   │
+│   └── test/
+│       └── java/
+│           └── com/
+│               └── ntu/
+│                   └── loadbalancer/
+│                       └── (tests will go here)               ❌ TO CREATE
+│
+├── target/                                        ✅ EXISTS (Maven build output)
+└── docker/                                        ✅ EXISTS (empty for now)
 ```
 
 ---
 
-## WHERE TO PUT EACH FILE - EXACT PATHS
+## 🔴 FILES TO CREATE THIS WEEK
 
-### 1️⃣ pom.xml
-```
-FROM: Downloaded from outputs
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\pom.xml
+### 1. User Management UI (Week 1 - Priority 1)
 
-⚠️ IMPORTANT: This goes in the ROOT folder, NOT inside src/
+#### UserManagementController.java
 ```
-
-**Visual:**
-```
-cloud-loadbalance/
-├── pom.xml  ← PUT IT HERE (same level as 'src' folder)
-├── docker/
-└── src/
+Location: src/main/java/com/ntu/loadbalancer/controllers/UserManagementController.java
+Purpose:  Handle user CRUD operations UI
+Size:     ~200-300 lines
 ```
 
----
-
-### 2️⃣ Main.java
+#### user-management.fxml
 ```
-FROM: Downloaded from outputs  
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\Main.java
-```
-
-**Steps:**
-1. Create folders: `src\main\java\com\ntu\loadbalancer\`
-2. Copy `Main.java` into the `loadbalancer` folder
-
-**Visual:**
-```
-src/
-└── main/
-    └── java/
-        └── com/              ← Create this
-            └── ntu/          ← Create this
-                └── loadbalancer/  ← Create this
-                    └── Main.java  ← PUT IT HERE
+Location: src/main/resources/fxml/user-management.fxml
+Purpose:  User management screen layout
+Size:     ~150-200 lines
 ```
 
 ---
 
-### 3️⃣ User.java
-```
-FROM: Downloaded from outputs
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\models\User.java
-```
+### 2. Unit Tests (Week 1 - Priority 2)
 
-**Steps:**
-1. Create folder: `src\main\java\com\ntu\loadbalancer\models\`
-2. Copy `User.java` into the `models` folder
-
-**Visual:**
+#### Test Directory Structure
 ```
-src/main/java/com/ntu/loadbalancer/
-├── Main.java
-└── models/           ← Create this folder
-    └── User.java     ← PUT IT HERE
-```
-
----
-
-### 4️⃣ PasswordUtil.java
-```
-FROM: Downloaded from outputs
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\security\PasswordUtil.java
-```
-
-**Steps:**
-1. Create folder: `src\main\java\com\ntu\loadbalancer\security\`
-2. Copy `PasswordUtil.java` into the `security` folder
-
-**Visual:**
-```
-src/main/java/com/ntu/loadbalancer/
-├── Main.java
-├── models/
-└── security/         ← Create this folder
-    └── PasswordUtil.java  ← PUT IT HERE
-```
-
----
-
-### 5️⃣ SQLiteManager.java
-```
-FROM: Downloaded from outputs
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\database\SQLiteManager.java
-```
-
-**Steps:**
-1. Create folder: `src\main\java\com\ntu\loadbalancer\database\`
-2. Copy `SQLiteManager.java` into the `database` folder
-
-**Visual:**
-```
-src/main/java/com/ntu/loadbalancer/
-├── Main.java
-├── models/
+src/test/java/com/ntu/loadbalancer/
 ├── security/
-└── database/         ← Create this folder
-    └── SQLiteManager.java  ← PUT IT HERE
-```
-
----
-
-### 6️⃣ LoginController.java
-```
-FROM: Downloaded from outputs
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\controllers\LoginController.java
-```
-
-**Steps:**
-1. Create folder: `src\main\java\com\ntu\loadbalancer\controllers\`
-2. Copy `LoginController.java` into the `controllers` folder
-
-**Visual:**
-```
-src/main/java/com/ntu/loadbalancer/
-├── Main.java
-├── models/
-├── security/
+│   └── PasswordUtilTest.java          ❌ TO CREATE (5+ tests)
 ├── database/
-└── controllers/      ← Create this folder
-    └── LoginController.java  ← PUT IT HERE
-```
-
----
-
-### 7️⃣ login.fxml
-```
-FROM: Downloaded from outputs
-TO:   A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\resources\fxml\login.fxml
-```
-
-**Steps:**
-1. Create folders: `src\main\resources\fxml\`
-2. Copy `login.fxml` into the `fxml` folder
-
-**Visual:**
-```
-src/main/
-├── java/
-│   └── com/ntu/loadbalancer/...
-└── resources/        ← Create this folder
-    └── fxml/         ← Create this folder
-        └── login.fxml  ← PUT IT HERE
-```
-
----
-
-## FINAL COMPLETE STRUCTURE
-
-After copying all files, your structure should look **EXACTLY** like this:
-
-```
-cloud-loadbalance/
-├── pom.xml                          ✓ FILE
-├── jsx                              (your file)
-├── pom                              (your file)
-├── README                           (your file)
-├── docker/
-│   ├── containers/                  (empty for now)
-│   └── (other files later)
-└── src/
-    ├── main/
-    │   ├── java/
-    │   │   └── com/
-    │   │       └── ntu/
-    │   │           └── loadbalancer/
-    │   │               ├── Main.java                    ✓ FILE
-    │   │               ├── models/
-    │   │               │   └── User.java                ✓ FILE
-    │   │               ├── security/
-    │   │               │   └── PasswordUtil.java        ✓ FILE
-    │   │               ├── database/
-    │   │               │   └── SQLiteManager.java       ✓ FILE
-    │   │               └── controllers/
-    │   │                   └── LoginController.java     ✓ FILE
-    │   └── resources/
-    │       └── fxml/
-    │           └── login.fxml                          ✓ FILE
-    └── test/
-        └── java/
-            └── (test files later)
-```
-
----
-
-## 🎯 QUICK COPY COMMANDS (Windows)
-
-If you want to use Command Prompt, here are the commands:
-
-```batch
-cd "A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance"
-
-rem Create all folders
-mkdir src\main\java\com\ntu\loadbalancer\models
-mkdir src\main\java\com\ntu\loadbalancer\security
-mkdir src\main\java\com\ntu\loadbalancer\database
-mkdir src\main\java\com\ntu\loadbalancer\controllers
-mkdir src\main\resources\fxml
-
-rem Now copy your downloaded files to these locations
-rem (You'll need to do this manually or adjust paths)
-```
-
----
-
-## ✅ HOW TO VERIFY
-
-After copying all files, open Command Prompt and run:
-
-```batch
-cd "A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance"
-dir /s /b *.java
-```
-
-You should see:
-```
-....\src\main\java\com\ntu\loadbalancer\Main.java
-....\src\main\java\com\ntu\loadbalancer\models\User.java
-....\src\main\java\com\ntu\loadbalancer\security\PasswordUtil.java
-....\src\main\java\com\ntu\loadbalancer\database\SQLiteManager.java
-....\src\main\java\com\ntu\loadbalancer\controllers\LoginController.java
-```
-
----
-
-## 🎨 Visual Tree (Copy This Structure)
-
-```
-📁 cloud-loadbalance (ROOT)
-│
-├── 📄 pom.xml
-│
-├── 📁 docker
-│   └── 📁 containers
-│
-└── 📁 src
-    ├── 📁 main
-    │   ├── 📁 java
-    │   │   └── 📁 com
-    │   │       └── 📁 ntu
-    │   │           └── 📁 loadbalancer
-    │   │               ├── 📄 Main.java
-    │   │               │
-    │   │               ├── 📁 models
-    │   │               │   └── 📄 User.java
-    │   │               │
-    │   │               ├── 📁 security
-    │   │               │   └── 📄 PasswordUtil.java
-    │   │               │
-    │   │               ├── 📁 database
-    │   │               │   └── 📄 SQLiteManager.java
-    │   │               │
-    │   │               └── 📁 controllers
-    │   │                   └── 📄 LoginController.java
-    │   │
-    │   └── 📁 resources
-    │       └── 📁 fxml
-    │           └── 📄 login.fxml
-    │
-    └── 📁 test
-        └── 📁 java
-```
-
----
-
-## 🚨 COMMON MISTAKES TO AVOID
-
-### ❌ WRONG: Putting pom.xml inside src/
-```
-src/
-├── pom.xml  ← WRONG!
-└── main/
-```
-
-### ✅ CORRECT: pom.xml at root level
-```
-cloud-loadbalance/
-├── pom.xml  ← CORRECT!
-└── src/
-```
-
----
-
-### ❌ WRONG: Putting .java files in src/main/java/
-```
-src/main/java/
-├── Main.java  ← WRONG!
-└── User.java  ← WRONG!
-```
-
-### ✅ CORRECT: Full package path
-```
-src/main/java/com/ntu/loadbalancer/
-├── Main.java  ← CORRECT!
+│   └── SQLiteManagerTest.java         ❌ TO CREATE (10+ tests)
 └── models/
-    └── User.java  ← CORRECT!
+    └── UserTest.java                   ❌ TO CREATE (5+ tests)
 ```
 
 ---
 
-### ❌ WRONG: Putting login.fxml in java folder
-```
-src/main/java/com/ntu/loadbalancer/
-└── login.fxml  ← WRONG!
-```
+## 📋 WEEK-BY-WEEK FILE CREATION PLAN
 
-### ✅ CORRECT: Put it in resources/fxml/
+### Week 1 (Nov 23-30) - Foundation
+**To Create**:
 ```
+src/main/java/com/ntu/loadbalancer/controllers/
+└── UserManagementController.java
+
 src/main/resources/fxml/
-└── login.fxml  ← CORRECT!
+└── user-management.fxml
+
+src/test/java/com/ntu/loadbalancer/
+├── security/PasswordUtilTest.java
+├── database/SQLiteManagerTest.java
+└── models/UserTest.java
 ```
 
 ---
 
-## 📝 SUMMARY CHECKLIST
-
-Before running Maven:
-
-- [ ] pom.xml is at ROOT (same level as src/)
-- [ ] Main.java is in `src/main/java/com/ntu/loadbalancer/`
-- [ ] User.java is in `src/main/java/com/ntu/loadbalancer/models/`
-- [ ] PasswordUtil.java is in `src/main/java/com/ntu/loadbalancer/security/`
-- [ ] SQLiteManager.java is in `src/main/java/com/ntu/loadbalancer/database/`
-- [ ] LoginController.java is in `src/main/java/com/ntu/loadbalancer/controllers/`
-- [ ] login.fxml is in `src/main/resources/fxml/`
-
-If ALL checkboxes are ticked, run:
+### Week 2-3 (Dec 1-14) - File Management
+**To Create**:
 ```
+src/main/java/com/ntu/loadbalancer/models/
+└── File.java
+
+src/main/java/com/ntu/loadbalancer/managers/
+└── FileManager.java
+
+src/main/java/com/ntu/loadbalancer/controllers/
+└── FileManagementController.java
+
+src/main/resources/fxml/
+└── file-management.fxml
+
+src/test/java/com/ntu/loadbalancer/managers/
+└── FileManagerTest.java
+
+files/                                 (create in project root)
+└── (user uploaded files go here)
+```
+
+---
+
+### Week 4 (Dec 15-21) - MySQL Database
+**To Create**:
+```
+src/main/java/com/ntu/loadbalancer/database/
+├── MySQLManager.java
+└── DatabaseSyncManager.java
+
+docker/
+└── docker-compose.yml
+
+src/test/java/com/ntu/loadbalancer/database/
+├── MySQLManagerTest.java
+└── DatabaseSyncManagerTest.java
+```
+
+---
+
+### Week 5 (Dec 22-28) - Encryption
+**To Create**:
+```
+src/main/java/com/ntu/loadbalancer/security/
+├── EncryptionUtil.java
+└── ChunkManager.java
+
+src/test/java/com/ntu/loadbalancer/security/
+├── EncryptionUtilTest.java
+└── ChunkManagerTest.java
+```
+
+---
+
+### Week 6 (Dec 29 - Jan 4) - Load Balancer
+**To Create**:
+```
+src/main/java/com/ntu/loadbalancer/loadbalancer/
+├── LoadBalancer.java
+├── SchedulingAlgorithm.java
+└── RequestQueue.java
+
+src/main/java/com/ntu/loadbalancer/docker/
+├── HostManager.java
+└── ContainerManager.java
+
+src/test/java/com/ntu/loadbalancer/loadbalancer/
+└── LoadBalancerTest.java
+
+docker/
+└── (additional container configs)
+```
+
+---
+
+### Week 7 (Jan 5-11) - Polish
+**To Create**:
+```
+src/main/java/com/ntu/loadbalancer/terminal/
+└── TerminalEmulator.java
+
+src/main/java/com/ntu/loadbalancer/controllers/
+└── TerminalController.java
+
+src/main/resources/fxml/
+└── terminal.fxml
+
+src/test/java/
+└── (integration tests)
+
+README.md                              (project documentation)
+```
+
+---
+
+### Week 8 (Jan 12-15) - Submission
+**To Create**:
+```
+Presentation.pptx                      (max 6 pages)
+Presentation.pdf                       (export from PowerPoint)
+GenAI_Acknowledgement.pdf             (completed form)
+
+dist/
+└── loadbalancer.jar                  (executable JAR)
+```
+
+---
+
+## 🎯 HOW TO CREATE NEW FILES
+
+### For Java Files (Controllers, Models, etc.)
+
+1. **In VS Code**:
+```
+Right-click on folder → New File → Enter name
+```
+
+2. **Via Command Line**:
+```powershell
+cd "A:\Projects\VS - Code\Building\cloud-loadbalance"
+
+# Create file
+New-Item -Path "src\main\java\com\ntu\loadbalancer\controllers\UserManagementController.java" -ItemType File
+
+# Create folder + file
+New-Item -Path "src\test\java\com\ntu\loadbalancer\security\" -ItemType Directory -Force
+New-Item -Path "src\test\java\com\ntu\loadbalancer\security\PasswordUtilTest.java" -ItemType File
+```
+
+### For FXML Files
+
+```powershell
+New-Item -Path "src\main\resources\fxml\user-management.fxml" -ItemType File
+```
+
+### For Test Files
+
+```powershell
+# Create test directory structure
+New-Item -Path "src\test\java\com\ntu\loadbalancer\security\" -ItemType Directory -Force
+New-Item -Path "src\test\java\com\ntu\loadbalancer\database\" -ItemType Directory -Force
+New-Item -Path "src\test\java\com\ntu\loadbalancer\models\" -ItemType Directory -Force
+
+# Create test files
+New-Item -Path "src\test\java\com\ntu\loadbalancer\security\PasswordUtilTest.java" -ItemType File
+New-Item -Path "src\test\java\com\ntu\loadbalancer\database\SQLiteManagerTest.java" -ItemType File
+New-Item -Path "src\test\java\com\ntu\loadbalancer\models\UserTest.java" -ItemType File
+```
+
+---
+
+## 📂 FOLDER NAMING CONVENTIONS
+
+### Java Packages (folders under src/main/java/com/ntu/loadbalancer/)
+```
+models/          - Data models (User, File, Role)
+controllers/     - JavaFX controllers (UI logic)
+database/        - Database managers (SQLite, MySQL)
+security/        - Security utilities (encryption, passwords)
+managers/        - Business logic managers (FileManager, etc.)
+loadbalancer/    - Load balancing logic
+docker/          - Docker/container management
+terminal/        - Terminal emulation
+utils/           - General utilities
+```
+
+### Resources (folders under src/main/resources/)
+```
+fxml/            - JavaFX layout files
+css/             - Stylesheets (if needed)
+images/          - Icons and images
+config/          - Configuration files
+```
+
+### Test Files (folders under src/test/java/)
+```
+Mirror the main/java structure:
+src/test/java/com/ntu/loadbalancer/
+├── security/PasswordUtilTest.java
+├── database/SQLiteManagerTest.java
+└── models/UserTest.java
+```
+
+---
+
+## ✅ VERIFICATION COMMANDS
+
+### Check All Java Files Exist
+```powershell
+cd "A:\Projects\VS - Code\Building\cloud-loadbalance"
+Get-ChildItem -Path "src\main\java" -Recurse -Filter "*.java" | Select-Object FullName
+```
+
+### Check All FXML Files Exist
+```powershell
+Get-ChildItem -Path "src\main\resources\fxml" -Recurse -Filter "*.fxml" | Select-Object FullName
+```
+
+### Check Test Files Exist
+```powershell
+Get-ChildItem -Path "src\test\java" -Recurse -Filter "*Test.java" | Select-Object FullName
+```
+
+### Verify Project Compiles
+```powershell
 mvn clean compile
 ```
 
-Good luck! 🚀
+### Run All Tests
+```powershell
+mvn test
+```
+
+---
+
+## 🚨 COMMON FILE LOCATION MISTAKES
+
+### ❌ WRONG: Test files in main/
+```
+src/main/java/com/ntu/loadbalancer/
+└── PasswordUtilTest.java  ← WRONG!
+```
+
+### ✅ CORRECT: Test files in test/
+```
+src/test/java/com/ntu/loadbalancer/security/
+└── PasswordUtilTest.java  ← CORRECT!
+```
+
+---
+
+### ❌ WRONG: FXML in java folder
+```
+src/main/java/com/ntu/loadbalancer/controllers/
+└── user-management.fxml  ← WRONG!
+```
+
+### ✅ CORRECT: FXML in resources
+```
+src/main/resources/fxml/
+└── user-management.fxml  ← CORRECT!
+```
+
+---
+
+### ❌ WRONG: Managers in controllers/
+```
+src/main/java/com/ntu/loadbalancer/controllers/
+└── FileManager.java  ← WRONG!
+```
+
+### ✅ CORRECT: Managers in separate folder
+```
+src/main/java/com/ntu/loadbalancer/managers/
+└── FileManager.java  ← CORRECT!
+```
+
+---
+
+## 📊 FILE COUNT TARGET
+
+**By Submission (Jan 15, 2026)**:
+
+| Type | Current | Target | Status |
+|------|---------|--------|--------|
+| Java Files | 8 | 20-25 | 32% |
+| FXML Files | 2 | 5-7 | 40% |
+| Test Files | 0 | 15-20 | 0% |
+| Config Files | 2 | 4-5 | 50% |
+
+---
+
+## 🎯 THIS WEEK'S FILE CREATION TASKS
+
+### Priority 1: User Management (TODAY)
+```
+□ UserManagementController.java
+□ user-management.fxml
+```
+
+### Priority 2: Unit Tests (THIS WEEKEND)
+```
+□ PasswordUtilTest.java
+□ SQLiteManagerTest.java
+□ UserTest.java
+```
+
+### Priority 3: Documentation
+```
+□ README.md (project overview)
+```
+
+---
+
+## 💾 BACKUP STRATEGY
+
+### Daily Backups
+```powershell
+# Commit to Git daily
+git add .
+git commit -m "Daily progress: [what you did]"
+git push origin main
+```
+
+### Weekly Backups
+```powershell
+# Create ZIP backup
+Compress-Archive -Path "A:\Projects\VS - Code\Building\cloud-loadbalance\*" -DestinationPath "A:\Backups\loadbalancer-backup-$(Get-Date -Format 'yyyy-MM-dd').zip"
+```
+
+---
+
+## ✅ READY TO START?
+
+**Next Commands to Run**:
+
+```powershell
+# Navigate to project
+cd "A:\Projects\VS - Code\Building\cloud-loadbalance"
+
+# Create test directory structure
+New-Item -Path "src\test\java\com\ntu\loadbalancer\security\" -ItemType Directory -Force
+New-Item -Path "src\test\java\com\ntu\loadbalancer\database\" -ItemType Directory -Force
+New-Item -Path "src\test\java\com\ntu\loadbalancer\models\" -ItemType Directory -Force
+
+# Verify current structure
+tree /F /A src
+
+# Compile current project
+mvn clean compile
+
+# Run application
+mvn javafx:run
+```
+
+**Everything working? ✅ Let's start building User Management UI!**
+
+🚀 **Current Status**: Authentication Complete  
+🎯 **Next Goal**: User Management UI + 20 Unit Tests  
+⏰ **Deadline**: 53 days remaining

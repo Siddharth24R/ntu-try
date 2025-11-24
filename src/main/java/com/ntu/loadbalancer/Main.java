@@ -1,5 +1,12 @@
-package com.ntu.loadbalancer;
+/** 
+# Make sure you're in the project directory
+# Clean, compile, and run the JavaFX application
 
+cd "A:\Projects\VS - Code\Building\cloud-loadbalance"
+mvn clean javafx:run
+**/
+
+package com.ntu.loadbalancer;
 import javafx.application.Application;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;

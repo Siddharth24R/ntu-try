@@ -1,0 +1,260 @@
+package com.ntu.loadbalancer.models;
+
+import java.time.LocalDateTime;
+
+/**
+ * User model representing a system user
+ * Contains user credentials and role information
+ * 
+ * SOFT40051 - Advanced Software Engineering
+ * NTU - Cloud Load Balancer Project
+ */
+public class User {
+
+    // User attributes
+    private int id;
+    private String username;
+    private String passwordHash;
+    private String role; // "admin" or "standard"
+    private LocalDateTime createdAt;
+    private LocalDateTime lastLogin;
+
+    /**
+     * Default constructor
+     */
+    public User() {
+        this.createdAt = LocalDateTime.now();
+    }
+
+    /**
+     * Constructor with essential fields
+     * 
+     * @param id           User ID from database
+     * @param username     Username
+     * @param passwordHash BCrypt hashed password
+     * @param role         User role (admin/standard)
+     */
+    public User(int id, String username, String passwordHash, String role) {
+        this.id = id;
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.createdAt = LocalDateTime.now();
+    }
+
+    /**
+     * Full constructor with all fields
+     * 
+     * @param id           User ID
+     * @param username     Username
+     * @param passwordHash Hashed password
+     * @param role         User role
+     * @param createdAt    Account creation timestamp
+     * @param lastLogin    Last login timestamp
+     */
+    public User(int id, String username, String passwordHash, String role,
+            LocalDateTime createdAt, LocalDateTime lastLogin) {
+        this.id = id;
+        this.username = username;
+        this.passwordHash = passwordHash;
+        this.role = role;
+        this.createdAt = createdAt;
+        this.lastLogin = lastLogin;
+    }
+
+    // ==================== GETTERS ====================
+
+    /**
+     * Gets user ID
+     * 
+     * @return User ID
+     */
+    public int getId() {
+        return id;
+    }
+
+    /**
+     * Gets username
+     * 
+     * @return Username
+     */
+    public String getUsername() {
+        return username;
+    }
+
+    /**
+     * Gets password hash
+     * 
+     * @return BCrypt password hash
+     */
+    public String getPasswordHash() {
+        return passwordHash;
+    }
+
+    /**
+     * Gets user role
+     * 
+     * @return User role (admin/standard)
+     */
+    public String getRole() {
+        return role;
+    }
+
+    /**
+     * Gets account creation timestamp
+     * 
+     * @return Creation timestamp
+     */
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    /**
+     * Gets last login timestamp
+     * 
+     * @return Last login timestamp
+     */
+    public LocalDateTime getLastLogin() {
+        return lastLogin;
+    }
+
+    // ==================== SETTERS ====================
+
+    /**
+     * Sets user ID
+     * 
+     * @param id User ID
+     */
+    public void setId(int id) {
+        this.id = id;
+    }
+
+    /**
+     * Sets username
+     * 
+     * @param username Username
+     */
+    public void setUsername(String username) {
+        this.username = username;
+    }
+
+    /**
+     * Sets password hash
+     * 
+     * @param passwordHash BCrypt password hash
+     */
+    public void setPasswordHash(String passwordHash) {
+        this.passwordHash = passwordHash;
+    }
+
+    /**
+     * Sets user role
+     * 
+     * @param role User role (admin/standard)
+     */
+    public void setRole(String role) {
+        this.role = role;
+    }
+
+    /**
+     * Sets creation timestamp
+     * 
+     * @param createdAt Creation timestamp
+     */
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
+    }
+
+    /**
+     * Sets last login timestamp
+     * 
+     * @param lastLogin Last login timestamp
+     */
+    public void setLastLogin(LocalDateTime lastLogin) {
+        this.lastLogin = lastLogin;
+    }
+
+    // ==================== HELPER METHODS ====================
+
+    /**
+     * Checks if user is an admin
+     * 
+     * @return true if user has admin role
+     */
+    public boolean isAdmin() {
+        return "admin".equalsIgnoreCase(this.role);
+    }
+
+    /**
+     * Checks if user is a standard user
+     * 
+     * @return true if user has standard role
+     */
+    public boolean isStandard() {
+        return "standard".equalsIgnoreCase(this.role);
+    }
+
+    /**
+     * Updates last login timestamp to current time
+     */
+    public void updateLastLogin() {
+        this.lastLogin = LocalDateTime.now();
+    }
+
+    /**
+     * Gets display name for UI
+     * 
+     * @return Formatted display name
+     */
+    public String getDisplayName() {
+        return username + " (" + role + ")";
+    }
+
+    // ==================== OBJECT METHODS ====================
+
+    /**
+     * String representation of User object
+     * NOTE: Does not include password hash for security
+     * 
+     * @return String representation
+     */
+    @Override
+    public String toString() {
+        return "User{" +
+                "id=" + id +
+                ", username='" + username + '\'' +
+                ", role='" + role + '\'' +
+                ", createdAt=" + createdAt +
+                ", lastLogin=" + lastLogin +
+                '}';
+    }
+
+    /**
+     * Checks equality based on user ID and username
+     * 
+     * @param obj Object to compare
+     * @return true if users are equal
+     */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj)
+            return true;
+        if (obj == null || getClass() != obj.getClass())
+            return false;
+
+        User user = (User) obj;
+        return id == user.id && username.equals(user.username);
+    }
+
+    /**
+     * Generates hash code based on ID and username
+     * 
+     * @return Hash code
+     */
+    @Override
+    public int hashCode() {
+        int result = id;
+        result = 31 * result + (username != null ? username.hashCode() : 0);
+        return result;
+    }
+}

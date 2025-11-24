@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/20.0.1" 
+      xmlns:fx="http://javafx.com/fxml/1" 
+      fx:controller="com.ntu.loadbalancer.controllers.UserManagementController"
+      spacing="15.0" 
+      style="-fx-background-color: linear-gradient(to bottom, #1e3c72, #2a5298);">
+    
+    <padding>
+        <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+    </padding>
+
+    <!-- Header -->
+    <HBox alignment="CENTER_LEFT" spacing="15.0">
+        <Label text="User Management" textFill="WHITE" style="-fx-font-weight: bold;">
+            <font>
+                <Font size="28.0"/>
+            </font>
+        </Label>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="statusLabel" text="Ready" textFill="#CCCCCC">
+            <font>
+                <Font size="12.0"/>
+            </font>
+        </Label>
+    </HBox>
+
+    <!-- Separator -->
+    <Separator style="-fx-background-color: rgba(255, 255, 255, 0.3);"/>
+
+    <!-- Action Buttons -->
+    <HBox spacing="10.0" alignment="CENTER_LEFT">
+        <Button fx:id="addUserButton" 
+                text="Add User" 
+                onAction="#handleAddUser"
+                style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="120.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+
+        <Button fx:id="deleteUserButton" 
+                text="Delete User" 
+                onAction="#handleDeleteUser"
+                style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="120.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+
+        <Button fx:id="promoteButton" 
+                text="Promote" 
+                onAction="#handlePromoteUser"
+                style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="120.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+
+        <Button fx:id="demoteButton" 
+                text="Demote" 
+                onAction="#handleDemoteUser"
+                style="-fx-background-color: #9E9E9E; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="120.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+
+        <Button fx:id="changePasswordButton" 
+                text="Change Password" 
+                onAction="#handleChangePassword"
+                style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="150.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+
+        <Region HBox.hgrow="ALWAYS"/>
+
+        <Button fx:id="refreshButton" 
+                text="🔄 Refresh" 
+                onAction="#handleRefresh"
+                style="-fx-background-color: #607D8B; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="100.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+    </HBox>
+
+    <!-- Table View -->
+    <TableView fx:id="usersTable" 
+               VBox.vgrow="ALWAYS"
+               style="-fx-background-color: white; -fx-background-radius: 5;">
+        <columns>
+            <TableColumn fx:id="idColumn" 
+                         text="ID" 
+                         prefWidth="80.0"
+                         style="-fx-alignment: CENTER;"/>
+            <TableColumn fx:id="usernameColumn" 
+                         text="Username" 
+                         prefWidth="250.0"/>
+            <TableColumn fx:id="roleColumn" 
+                         text="Role" 
+                         prefWidth="150.0"
+                         style="-fx-alignment: CENTER;"/>
+        </columns>
+        <columnResizePolicy>
+            <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+        </columnResizePolicy>
+    </TableView>
+
+    <!-- Instructions -->
+    <HBox spacing="10.0" alignment="CENTER_LEFT" style="-fx-background-color: rgba(255, 255, 255, 0.1); -fx-background-radius: 5; -fx-padding: 10;">
+        <Label text="ℹ️" textFill="WHITE">
+            <font>
+                <Font size="16.0"/>
+            </font>
+        </Label>
+        <VBox spacing="5.0">
+            <Label text="Select a user from the table and use the buttons above to manage users." 
+                   textFill="WHITE" wrapText="true">
+                <font>
+                    <Font size="12.0"/>
+                </font>
+            </Label>
+            <Label text="• Add User: Create a new user account" 
+                   textFill="#CCCCCC">
+                <font>
+                    <Font size="11.0"/>
+                </font>
+            </Label>
+            <Label text="• Delete User: Remove a user (cannot delete admin)" 
+                   textFill="#CCCCCC">
+                <font>
+                    <Font size="11.0"/>
+                </font>
+            </Label>
+            <Label text="• Promote: Upgrade a standard user to admin" 
+                   textFill="#CCCCCC">
+                <font>
+                    <Font size="11.0"/>
+                </font>
+            </Label>
+            <Label text="• Demote: Downgrade an admin to standard user" 
+                   textFill="#CCCCCC">
+                <font>
+                    <Font size="11.0"/>
+                </font>
+            </Label>
+        </VBox>
+    </HBox>
+
+    <!-- Back Button -->
+    <HBox alignment="CENTER_RIGHT">
+        <Button fx:id="backButton" 
+                text="← Back to Dashboard" 
+                onAction="#handleBack"
+                style="-fx-background-color: #546E7A; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand;"
+                prefWidth="180.0" prefHeight="35.0">
+            <font>
+                <Font size="13.0"/>
+            </font>
+        </Button>
+    </HBox>
+
+</VBox>

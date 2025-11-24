@@ -61,7 +61,7 @@
         <!-- Error Label -->
         <Label fx:id="errorLabel" textFill="#e74c3c" wrapText="true">
             <font>
-                <Font size="12"/>
+                <Font size="18"/>
             </font>
         </Label>
         

@@ -1,241 +1,472 @@
-# 📋 Step-by-Step Setup Checklist
+# 📋 SOFT40051 Cloud Load Balancer - Progress Checklist
 
-## Files You Need to Download and Copy
-
-I've created these files for you. Download them all from the outputs:
-
-### ✅ Step 1: Download These Files
-
-- [ ] `pom.xml`
-- [ ] `Main.java`
-- [ ] `User.java`
-- [ ] `PasswordUtil.java`
-- [ ] `SQLiteManager.java`
-- [ ] `LoginController.java`
-- [ ] `login.fxml`
+**Student**: Siddharth Ravishankar (N1431074)  
+**Deadline**: January 15, 2026 (2:30pm UK time)  
+**Target Grade**: Distinction (70%+)
 
 ---
 
-## ✅ Step 2: Copy Files to Correct Locations
+## ✅ PHASE 1: COMPLETED (Week 1)
 
-### 2.1 Copy pom.xml
-- [ ] Copy `pom.xml` to: `A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\`
-- [ ] It should be at the same level as your `src` folder
+### Authentication System ✓
+- [x] User.java model with Role enum
+- [x] PasswordUtil with BCrypt encryption
+- [x] SQLiteManager with singleton pattern
+- [x] Login/Logout functionality
+- [x] User registration
+- [x] Default admin account (admin/admin)
+- [x] LoginController with JavaFX
+- [x] DashboardController with role-based UI
+- [x] login.fxml and dashboard.fxml
+- [x] Main.java application entry point
+- [x] SLF4J logging configured
+- [x] Maven pom.xml with all dependencies
 
-### 2.2 Copy Main.java
-- [ ] Copy `Main.java` to: `src\main\java\com\ntu\loadbalancer\`
-- [ ] Full path: `A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\Main.java`
+### Database ✓
+- [x] SQLite database (loadbalancer.db)
+- [x] users_cache table created
+- [x] User CRUD operations working
+- [x] Password encryption working
+- [x] Database utility tool (DatabaseUtil.java)
 
-### 2.3 Copy User.java
-- [ ] Create folder: `src\main\java\com\ntu\loadbalancer\models\`
-- [ ] Copy `User.java` to: `src\main\java\com\ntu\loadbalancer\models\`
-
-### 2.4 Copy PasswordUtil.java
-- [ ] Create folder: `src\main\java\com\ntu\loadbalancer\security\`
-- [ ] Copy `PasswordUtil.java` to: `src\main\java\com\ntu\loadbalancer\security\`
-
-### 2.5 Copy SQLiteManager.java
-- [ ] Create folder: `src\main\java\com\ntu\loadbalancer\database\`
-- [ ] Copy `SQLiteManager.java` to: `src\main\java\com\ntu\loadbalancer\database\`
-
-### 2.6 Copy LoginController.java
-- [ ] Create folder: `src\main\java\com\ntu\loadbalancer\controllers\`
-- [ ] Copy `LoginController.java` to: `src\main\java\com\ntu\loadbalancer\controllers\`
-
-### 2.7 Copy login.fxml
-- [ ] Create folder: `src\main\resources\fxml\`
-- [ ] Copy `login.fxml` to: `src\main\resources\fxml\`
-
----
-
-## ✅ Step 3: Verify File Structure
-
-Your project should now look like this:
-
-```
-cloud-loadbalance/
-├── pom.xml                                    ✓ CHECK
-├── src/
-│   └── main/
-│       ├── java/
-│       │   └── com/
-│       │       └── ntu/
-│       │           └── loadbalancer/
-│       │               ├── Main.java          ✓ CHECK
-│       │               ├── models/
-│       │               │   └── User.java      ✓ CHECK
-│       │               ├── security/
-│       │               │   └── PasswordUtil.java  ✓ CHECK
-│       │               ├── database/
-│       │               │   └── SQLiteManager.java  ✓ CHECK
-│       │               └── controllers/
-│       │                   └── LoginController.java  ✓ CHECK
-│       └── resources/
-│           └── fxml/
-│               └── login.fxml                 ✓ CHECK
-└── docker/
-    └── (empty for now)
-```
+### What Works Right Now ✓
+- [x] Application compiles with `mvn clean compile`
+- [x] Application runs with `mvn javafx:run`
+- [x] Login with admin/admin works
+- [x] Register new users works
+- [x] Dashboard displays after login
+- [x] Logout returns to login screen
+- [x] Role-based button visibility (admin sees User Management)
 
 ---
 
-## ✅ Step 4: Compile and Test
+## 🔴 URGENT: THIS WEEK (Week 1 - Nov 23-30)
 
-### 4.1 Open Command Prompt/Terminal
-- [ ] Navigate to your project folder:
-```bash
-cd "A:\New Volume (A:)\Projects\VS - Code\Building\cloud-loadbalance"
-```
+### Priority 1: User Management UI (2-3 hours)
+- [ ] Create UserManagementController.java
+- [ ] Create user-management.fxml
+- [ ] TableView showing all users (ID, Username, Role)
+- [ ] Add User button (opens dialog)
+- [ ] Delete User button (with confirmation)
+- [ ] Promote to Admin button
+- [ ] Demote to Standard button
+- [ ] Connect to dashboard "User Management" button
+- [ ] Test all CRUD operations work
 
-### 4.2 Compile the Project
-- [ ] Run this command:
-```bash
-mvn clean compile
-```
+**Why**: Backend is done, just need UI. Required for demo.  
+**Impact**: Completes Requirement #2 (Pass level)
 
-**Expected Output:**
-```
-[INFO] BUILD SUCCESS
-```
+### Priority 2: Unit Tests with JUnit 5 (2-3 hours)
+- [ ] Create test directory structure
+- [ ] PasswordUtilTest.java (5+ tests)
+  - [ ] Test hashPassword()
+  - [ ] Test verifyPassword()
+  - [ ] Test password strength validation
+- [ ] SQLiteManagerTest.java (10+ tests)
+  - [ ] Test authenticateUser()
+  - [ ] Test createUser()
+  - [ ] Test deleteUser()
+  - [ ] Test registerUser()
+  - [ ] Test promoteToAdmin()
+  - [ ] Test demoteToStandard()
+- [ ] UserTest.java (5+ tests)
+  - [ ] Test constructors
+  - [ ] Test getters/setters
+  - [ ] Test isAdmin()
+- [ ] Run: `mvn test`
+- [ ] Target: 20+ passing tests
 
-❌ **If you see errors:**
-- Check that all files are in correct locations
-- Check that pom.xml is in the root folder
-- Make sure no files are missing
+**Why**: Requirement #20 (Pass level). Shows best practices.  
+**Impact**: Demonstrates testing knowledge for demo.
 
-### 4.3 Run the Application
-- [ ] Run this command:
-```bash
-mvn javafx:run
-```
+### Priority 3: Git & Version Control (30 mins)
+- [ ] Set up private repository on Olympus GitLab
+  - URL: https://olympus.ntu.ac.uk/N1431074/SOFT40051-LoadBalancer
+- [ ] Configure git with NTU credentials
+- [ ] Initial commit with message: "Phase 1: Authentication system complete"
+- [ ] Daily commits from now on
+- [ ] Tag: `v1.0-authentication`
 
-**Expected Result:**
-- A window should open
-- You should see a dark blue login screen
-- Title: "Cloud Load Balancer"
-- Two fields: Username and Password
-- Two buttons: Login and Register
+**Why**: MANDATORY requirement. Frequent commits = better grade.
 
----
+### Priority 4: NetBeans Testing (30 mins)
+- [ ] Import project into NetBeans
+- [ ] Verify Maven build works
+- [ ] Verify application runs
+- [ ] Fix any NetBeans-specific issues
+- [ ] Document any differences from VS Code
 
-## ✅ Step 5: Test Functionality
-
-### 5.1 Test User Registration
-- [ ] In the application, enter:
-  - Username: `testuser`
-  - Password: `testpass`
-- [ ] Click **Register**
-- [ ] You should see: "Registration successful! Please login."
-
-### 5.2 Test User Login
-- [ ] Enter:
-  - Username: `testuser`
-  - Password: `testpass`
-- [ ] Click **Login**
-- [ ] You should see: "Login successful! Welcome, testuser"
-
-### 5.3 Test Default Admin
-- [ ] Enter:
-  - Username: `admin`
-  - Password: `admin`
-- [ ] Click **Login**
-- [ ] You should see: "Login successful! Welcome, admin"
+**Why**: MANDATORY - must compile in NetBeans for submission.
 
 ---
 
-## ✅ Step 6: First Git Commit
+## 🟡 WEEK 2: File Management (Dec 1-7)
 
-### 6.1 Initialize Git (if not already done)
-```bash
-git init
-```
+### File Management Backend
+- [ ] Create File.java model
+- [ ] Create FileManager.java
+- [ ] File upload method
+- [ ] File download method
+- [ ] File delete method
+- [ ] File list method
+- [ ] Store files in `/files` directory
+- [ ] Add files_cache table to database
 
-### 6.2 Add Remote (your Olympus repository)
-```bash
-git remote add origin https://olympus.ntu.ac.uk/YOUR_USERNAME/SOFT40051_LoadBalancer.git
-```
+### File Management UI
+- [ ] Create FileManagementController.java
+- [ ] Create file-management.fxml
+- [ ] Upload file button with file chooser
+- [ ] Download file button
+- [ ] Delete file button with confirmation
+- [ ] TableView showing files (name, size, owner, date)
+- [ ] Connect to dashboard "File Management" button
+- [ ] Test upload/download/delete works
 
-### 6.3 Add and Commit Files
-```bash
-git add .
-git commit -m "Initial commit: User authentication with BCrypt and SQLite"
-git push -u origin main
-```
+### Testing & Docker
+- [ ] Unit tests for FileManager (10+ tests)
+- [ ] Test in Docker container (pedrombmachado/ntu_lubuntu:soft40051)
+- [ ] Fix any Docker-specific issues
+- [ ] Document Docker setup
 
----
-
-## ✅ Step 7: Verify Database
-
-After running the application once:
-- [ ] Check that `loadbalancer.db` file exists in your project root
-- [ ] This is your SQLite database
-
-You can inspect it with a SQLite viewer to see:
-- `users_cache` table with the admin user
-- Your registered test user
-
----
-
-## 🎉 Success Indicators
-
-If everything works, you should have:
-
-✅ Application compiles without errors  
-✅ JavaFX window opens with login screen  
-✅ Can register new users  
-✅ Can login with registered users  
-✅ Default admin account works  
-✅ `loadbalancer.db` file created  
-✅ No error messages in console  
+**Why**: Requirements #3, #19 (Pass level)  
+**Impact**: Core functionality for demo
 
 ---
 
-## ❌ Common Problems and Solutions
+## 🟡 WEEK 3: File Sharing (Dec 8-14)
 
-### Problem: "package com.ntu.loadbalancer does not exist"
-**Solution:** Files are in wrong locations. Check Step 2 again.
+### File Sharing Backend
+- [ ] Create file_permissions table
+- [ ] Add shareFile() method to FileManager
+- [ ] Add getSharedFiles() method
+- [ ] Add revokeShare() method
+- [ ] Implement READ/WRITE permissions
 
-### Problem: "Cannot find symbol: class User"
-**Solution:** User.java is not in the right place. Should be in `models/` folder.
+### File Sharing UI
+- [ ] Share file dialog (select user, set permissions)
+- [ ] Shared files tab in file management
+- [ ] Permission indicators (read/write icons)
+- [ ] Revoke share button
+- [ ] Test sharing between users
 
-### Problem: "resource not found: /fxml/login.fxml"
-**Solution:** login.fxml is not in `src/main/resources/fxml/`
+### Testing
+- [ ] Unit tests for file sharing (10+ tests)
+- [ ] Integration tests
+- [ ] Weekly NetBeans check
+- [ ] Weekly Git commits
 
-### Problem: Maven doesn't recognize pom.xml
-**Solution:** pom.xml must be in project root, same level as `src/`
-
-### Problem: "Main class not found"
-**Solution:** Main.java must be in `src/main/java/com/ntu/loadbalancer/`
-
----
-
-## 📞 Need Help?
-
-1. **Check all file locations** - Use the structure in Step 3
-2. **Look at error messages** - They usually tell you what's wrong
-3. **Run `mvn clean install`** - This downloads all dependencies
-4. **Check the README_SETUP.md** - Has more troubleshooting tips
-
----
-
-## 🎯 What's Next?
-
-Once this works, you'll have completed:
-- ✅ Requirement #1 (User Management) - PASS level
-- ✅ Requirement #2 (User Roles) - PASS level  
-- ✅ Requirement #10 (SQLite Database) - PASS level
-- ✅ Password encryption with BCrypt
-- ✅ JavaFX user interface
-
-Next steps:
-1. Add file management (Requirements #3, #4)
-2. Set up MySQL database (Requirement #11)
-3. Implement load balancer (Requirement #6)
-
-But first - **make sure this basic login system works!**
+**Why**: Requirement #4 (Pass level)  
+**Impact**: Shows collaboration features
 
 ---
 
-Good luck! 🚀
+## 🟡 WEEK 4: MySQL Database (Dec 15-21)
 
-Once you've completed all these checkboxes, you'll have a solid foundation for your coursework.
+### MySQL Setup
+- [ ] Create docker-compose.yml
+- [ ] MySQL container configuration
+- [ ] Create MySQL schema (users, files, permissions)
+- [ ] MySQLManager.java class
+- [ ] Test MySQL connection
+
+### Database Synchronization
+- [ ] Implement sync mechanism
+- [ ] Sync users: SQLite ↔ MySQL
+- [ ] Sync files metadata: SQLite ↔ MySQL
+- [ ] Handle connection failures gracefully
+- [ ] Offline mode support
+
+### Testing
+- [ ] Unit tests for MySQLManager (10+ tests)
+- [ ] Test sync scenarios
+- [ ] Test offline mode
+- [ ] Weekly checks (NetBeans, Docker, Git)
+
+**Why**: Requirements #11, #12 (Pass + Commendation)  
+**Impact**: Distributed database knowledge
+
+---
+
+## 🟢 WEEK 5: File Encryption (Dec 22-28)
+
+### Encryption Implementation
+- [ ] EncryptionUtil.java class
+- [ ] AES encryption for files
+- [ ] Encrypt on upload
+- [ ] Decrypt on download
+- [ ] Key management
+
+### File Chunking
+- [ ] Split files into chunks (e.g., 1MB each)
+- [ ] CRC32 validation for each chunk
+- [ ] Store chunk metadata in database
+- [ ] Reconstruct file from chunks
+- [ ] Validate chunks on download
+
+### Testing
+- [ ] Unit tests for encryption (10+ tests)
+- [ ] Test chunking with various file sizes
+- [ ] Test chunk validation
+- [ ] Performance testing
+
+**Why**: Requirement #5 (Commendation)  
+**Impact**: Security + distributed storage
+
+---
+
+## 🟢 WEEK 6: Load Balancer (Dec 29 - Jan 4)
+
+### Simple Load Balancer
+- [ ] LoadBalancer.java class
+- [ ] Round-robin algorithm
+- [ ] Distribute file operations
+- [ ] Artificial delays (1-5 seconds)
+- [ ] Request queue
+
+### Host Manager
+- [ ] HostManager.java class
+- [ ] ProcessBuilder for Docker commands
+- [ ] Start/stop containers
+- [ ] Monitor container status
+- [ ] Basic health checks
+
+### Optional: MQTT (if time allows)
+- [ ] MQTT broker setup
+- [ ] Publish scaling requests
+- [ ] Subscribe to container status
+- [ ] Dynamic scaling
+
+### Testing
+- [ ] Load balancer tests (10+ tests)
+- [ ] Test concurrent requests
+- [ ] Test container management
+- [ ] Weekly checks
+
+**Why**: Requirements #6, #7, #15 (Commendation + Distinction)  
+**Impact**: Core distributed system feature
+
+---
+
+## 🔵 WEEK 7: Polish & Testing (Jan 5-11)
+
+### More Unit Tests
+- [ ] Increase test coverage to 80%+
+- [ ] Integration tests
+- [ ] End-to-end tests
+- [ ] Performance tests
+- [ ] Target: 40+ passing tests total
+
+### Terminal Emulation (if time)
+- [ ] Implement ProcessBuilder commands
+- [ ] mv, cp, ls, mkdir, ps, whoami, tree, nano
+- [ ] TerminalController.java
+- [ ] terminal.fxml
+
+### Bug Fixes & Polish
+- [ ] Fix all known bugs
+- [ ] Improve error messages
+- [ ] UI polish and consistency
+- [ ] Performance optimization
+- [ ] Code cleanup and comments
+
+### Environment Testing
+- [ ] Final NetBeans test
+- [ ] Final Docker container test
+- [ ] Test on clean system
+- [ ] Fix any compatibility issues
+
+**Why**: Quality assurance  
+**Impact**: Professional polish for higher grade
+
+---
+
+## 🟣 WEEK 8: Demo Preparation (Jan 12-15)
+
+### Presentation (Max 6 Pages)
+- [ ] Download PowerPoint template
+- [ ] Slide 1: Title + Student Info
+- [ ] Slide 2: System Architecture Diagram
+- [ ] Slide 3: Key Features (with screenshots)
+- [ ] Slide 4: Technical Implementation
+- [ ] Slide 5: Testing & Quality Assurance
+- [ ] Slide 6: Demo Walkthrough + Conclusion
+- [ ] Export as PDF
+- [ ] Verify PDF not cropped
+
+### Demo Preparation
+- [ ] Prepare demo script
+- [ ] Practice live demo (3-5 times)
+- [ ] Prepare talking points
+- [ ] Anticipate questions
+- [ ] Test all features work perfectly
+- [ ] Backup plan if something fails
+
+### Demo Features to Show
+- [ ] User registration and login
+- [ ] Role-based access control
+- [ ] User management (admin only)
+- [ ] File upload, download, delete
+- [ ] File sharing with permissions
+- [ ] Database synchronization
+- [ ] Load balancer distributing requests
+- [ ] Concurrent operations
+- [ ] Error handling and logging
+
+### Final Submissions
+- [ ] Create executable JAR file
+- [ ] Test JAR on clean system
+- [ ] Final Git commit: "Submission ready"
+- [ ] Git tag: `v1.0-submission`
+- [ ] Submit presentation PDF (Main folder)
+- [ ] Submit presentation PDF (Draft folder first!)
+- [ ] Submit source code ZIP
+- [ ] Submit GenAI acknowledgement form
+- [ ] Verify all submissions uploaded
+
+### Submission Checklist
+- [ ] Code compiles in NetBeans
+- [ ] Code runs in Docker container
+- [ ] All Pass requirements completed
+- [ ] Unit tests passing (20+ minimum)
+- [ ] Git repository on Olympus
+- [ ] Frequent commits visible
+- [ ] Presentation under 6 pages
+- [ ] Presentation as PDF (not cropped)
+- [ ] Source code ZIP contains NetBeans project
+
+**Why**: Presentation and demo = 40-50% of grade  
+**Impact**: Make or break for Distinction
+
+---
+
+## 📊 REQUIREMENTS COVERAGE TRACKER
+
+### Pass Level (40-49%) - MANDATORY
+- [x] #1: User Management (DONE)
+- [x] #2: User Roles (90% DONE - need UI)
+- [ ] #3: File Management
+- [ ] #4: File Sharing
+- [ ] #7: Host Manager
+- [x] #10: Local SQLite (DONE)
+- [ ] #11: Remote MySQL
+- [x] #14: Logging (DONE)
+- [x] #16: User Interface (DONE)
+- [ ] #17: Terminal Emulation
+- [ ] #19: File Storage (local)
+- [ ] #20: Unit Tests (URGENT)
+
+### Commendation (50-69%)
+- [ ] #5: File Encryption & Chunking
+- [ ] #6: Load Balancer
+- [ ] #8: Health Checks
+- [ ] #9: Concurrency Control
+- [ ] #12: Database Sync
+- [ ] #18: Remote Terminal (JSch)
+- [ ] #19: File Storage (encrypted)
+- [ ] #21: Jenkins CI/CD (optional)
+- [ ] #22: GitHub Container (optional)
+
+### Distinction (70%+)
+- [ ] #13: Conflict Handling
+- [ ] #15: Dynamic Scaling
+- [ ] #19: File Storage (distributed chunks)
+
+---
+
+## 🎯 GRADE PROJECTION
+
+**Current Status**: 25% complete  
+**Projected Grade**: 40-45% (Pass)
+
+**After Week 2**: 40% complete → 50-55% (Pass+)  
+**After Week 4**: 60% complete → 60-65% (Commendation)  
+**After Week 6**: 75% complete → 70-75% (Distinction)  
+**After Week 8**: 85% complete → 75-85% (High Distinction)
+
+---
+
+## ⏰ TIME TRACKING
+
+**Total Available**: 8 weeks = ~200 hours (4-6 hrs/day)  
+**Used So Far**: ~15 hours (Phase 1)  
+**Remaining**: ~185 hours ✅
+
+**Weekly Breakdown**:
+- Week 1: 10-12 hours (User Mgmt + Tests)
+- Week 2-3: 15-20 hours (File Mgmt)
+- Week 4: 10-12 hours (MySQL)
+- Week 5: 12-15 hours (Encryption)
+- Week 6: 12-15 hours (Load Balancer)
+- Week 7: 15-20 hours (Testing/Polish)
+- Week 8: 10-12 hours (Demo Prep)
+
+**Total Needed**: ~100-120 hours  
+**Buffer**: 65-85 hours ✅ **PLENTY OF TIME!**
+
+---
+
+## 🚨 CRITICAL REMINDERS
+
+### Must Do Every Week
+- [ ] Daily Git commits (5 mins/day)
+- [ ] Test in NetBeans (15 mins/week)
+- [ ] Write unit tests (1-2 hours/week)
+- [ ] Update this checklist (10 mins/week)
+
+### Absolute Requirements
+- [ ] MUST compile in NetBeans
+- [ ] MUST run in Docker container
+- [ ] MUST do live demo (or FAIL module)
+- [ ] MUST submit on Olympus GitLab
+- [ ] MUST use provided PowerPoint template
+- [ ] MUST be max 6 pages presentation
+
+### Don't Forget
+- [ ] Frequent Git commits (graded!)
+- [ ] Comment your code
+- [ ] Log important actions
+- [ ] Handle errors gracefully
+- [ ] Test edge cases
+- [ ] Practice explaining your code
+
+---
+
+## 📞 HELP & RESOURCES
+
+### When Stuck
+1. Check coursework spec PDF
+2. Review lab materials (Weeks 4-10)
+3. Test in NetBeans
+4. Check Olympus GitLab examples
+5. Ask tutor during lab sessions
+
+### Important Links
+- Olympus GitLab: https://olympus.ntu.ac.uk
+- Docker Image: pedrombmachado/ntu_lubuntu:soft40051
+- PowerPoint Template: (download from NOW)
+- Submission Dropbox: (on NOW)
+
+---
+
+## ✅ NEXT IMMEDIATE ACTIONS
+
+**TODAY/TOMORROW**:
+1. Build User Management UI (2-3 hours)
+2. Write 20+ Unit Tests (2-3 hours)
+3. Set up Olympus Git (30 mins)
+4. Test in NetBeans (30 mins)
+
+**THIS WEEKEND**:
+1. Complete any remaining Week 1 tasks
+2. Start planning File Management
+3. Review coursework spec again
+4. Commit everything to Git
+
+---
+
+**Current Status**: Authentication Complete ✅  
+**Next Milestone**: User Management UI + Unit Tests  
+**Target Date**: Nov 30, 2025  
+**Days Until Deadline**: 53 days  
+
+🚀 **You're on track for Distinction! Keep going!**

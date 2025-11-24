@@ -1,5 +1,9 @@
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\controllers\UserManagementController.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\security\PasswordUtil.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\controllers\LoginController.java
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\models\Role.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\database\SQLiteManager.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\models\User.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\Main.java
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\utils\DatabaseUtil.java
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\controllers\DashboardController.java
