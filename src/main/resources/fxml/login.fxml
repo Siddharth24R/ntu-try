@@ -46,16 +46,41 @@
                        style="-fx-font-size: 14px; -fx-pref-height: 35px;"/>
         </VBox>
         
-        <!-- Password -->
+        <!-- Password with Eye Button -->
         <VBox spacing="5">
             <Label text="Password" textFill="white">
                 <font>
                     <Font size="14"/>
                 </font>
             </Label>
-            <PasswordField fx:id="passwordField" 
+            
+            <!-- StackPane to overlay eye button on password field -->
+            <StackPane>
+                <!-- Password Field (hidden by default) -->
+                <PasswordField fx:id="passwordField" 
+                               promptText="Enter password"
+                               style="-fx-font-size: 14px; -fx-pref-height: 35px;"
+                               visible="true"
+                               managed="true"/>
+                
+                <!-- Text Field (for showing password) -->
+                <TextField fx:id="passwordTextField" 
                            promptText="Enter password"
-                           style="-fx-font-size: 14px; -fx-pref-height: 35px;"/>
+                           style="-fx-font-size: 14px; -fx-pref-height: 35px;"
+                           visible="false"
+                           managed="false"/>
+                
+                <!-- Eye Button (Toggle) -->
+                <Button fx:id="togglePasswordButton" 
+                        text="👁"
+                        onAction="#togglePasswordVisibility"
+                        style="-fx-background-color: transparent; -fx-text-fill: #95a5a6; -fx-cursor: hand; -fx-font-size: 18px;"
+                        StackPane.alignment="CENTER_RIGHT">
+                    <StackPane.margin>
+                        <Insets right="10"/>
+                    </StackPane.margin>
+                </Button>
+            </StackPane>
         </VBox>
         
         <!-- Error Label -->

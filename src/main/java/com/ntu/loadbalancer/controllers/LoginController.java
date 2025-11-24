@@ -23,6 +23,7 @@ import java.sql.SQLException;
  * - Secure password storage
  * - No plain text passwords ever stored
  * - Session management
+ * - Password visibility toggle
  * 
  * This satisfies Requirement #1 (Pass level): User Management
  * - User login with encrypted passwords
@@ -40,15 +41,22 @@ public class LoginController {
     private PasswordField passwordField;
 
     @FXML
+    private TextField passwordTextField;  // For showing password as text
+
+    @FXML
+    private Button togglePasswordButton;  // Eye button
+
+    @FXML
     private Button loginButton;
 
     @FXML
     private Button registerButton;
 
     @FXML
-    private Label errorLabel; // ✅ Matches your login.fxml!
+    private Label errorLabel;
 
     private SQLiteManager dbManager;
+    private boolean passwordVisible = false;  // Track password visibility
 
     /**
      * Initialize the controller
@@ -57,11 +65,65 @@ public class LoginController {
     @FXML
     public void initialize() {
         dbManager = SQLiteManager.getInstance();
-
+        
+        // Sync password fields (so they always have the same value)
+        if (passwordField != null && passwordTextField != null) {
+            // When PasswordField changes, update TextField
+            passwordField.textProperty().addListener((observable, oldValue, newValue) -> {
+                passwordTextField.setText(newValue);
+            });
+            
+            // When TextField changes, update PasswordField
+            passwordTextField.textProperty().addListener((observable, oldValue, newValue) -> {
+                passwordField.setText(newValue);
+            });
+        }
+        
         // Set up Enter key support for login
         setupEnterKeySupport();
-
+        
         logger.info("Login screen initialized");
+    }
+
+    /**
+     * Toggle password visibility (eye button)
+     */
+    @FXML
+    private void togglePasswordVisibility() {
+        passwordVisible = !passwordVisible;
+        
+        if (passwordVisible) {
+            // Show password as text
+            passwordTextField.setVisible(true);
+            passwordTextField.setManaged(true);
+            passwordField.setVisible(false);
+            passwordField.setManaged(false);
+            togglePasswordButton.setText("👁️‍🗨️");  // Eye with slash (closed eye)
+            logger.debug("Password visibility: ON");
+        } else {
+            // Hide password
+            passwordField.setVisible(true);
+            passwordField.setManaged(true);
+            passwordTextField.setVisible(false);
+            passwordTextField.setManaged(false);
+            togglePasswordButton.setText("👁");  // Open eye
+            logger.debug("Password visibility: OFF");
+        }
+    }
+
+    /**
+     * Get current password value (from whichever field is active)
+     */
+    private String getPassword() {
+        return passwordVisible ? passwordTextField.getText() : passwordField.getText();
+    }
+
+    /**
+     * Clear password fields
+     */
+    private void clearPassword() {
+        passwordField.clear();
+        passwordTextField.clear();
     }
 
     /**
@@ -74,6 +136,9 @@ public class LoginController {
         if (passwordField != null) {
             passwordField.setOnAction(event -> handleLogin());
         }
+        if (passwordTextField != null) {
+            passwordTextField.setOnAction(event -> handleLogin());
+        }
     }
 
     /**
@@ -83,7 +148,7 @@ public class LoginController {
     @FXML
     private void handleLogin() {
         String username = usernameField.getText().trim();
-        String password = passwordField.getText();
+        String password = getPassword();  // Get from active field
 
         // Validation
         if (username.isEmpty() || password.isEmpty()) {
@@ -100,13 +165,13 @@ public class LoginController {
         if (user != null) {
             logger.info("Login successful for user: {}", username);
             showSuccess("Login successful! Welcome, " + username);
-
+            
             // Load dashboard
             try {
                 // Small delay to show success message
                 new Thread(() -> {
                     try {
-                        Thread.sleep(500); // 0.5 second delay
+                        Thread.sleep(500);  // 0.5 second delay
                         javafx.application.Platform.runLater(() -> {
                             try {
                                 loadDashboard(user);
@@ -119,7 +184,7 @@ public class LoginController {
                         logger.error("Thread interrupted", e);
                     }
                 }).start();
-
+                
             } catch (Exception e) {
                 logger.error("Failed to load dashboard", e);
                 showError("Error loading dashboard: " + e.getMessage());
@@ -137,7 +202,7 @@ public class LoginController {
     @FXML
     private void handleRegister() {
         String username = usernameField.getText().trim();
-        String password = passwordField.getText();
+        String password = getPassword();  // Get from active field
 
         // Validation
         if (username.isEmpty() || password.isEmpty()) {
@@ -160,9 +225,9 @@ public class LoginController {
             if (newUser != null) {
                 logger.info("Registration successful for user: {}", username);
                 showSuccess("Registration successful! Please login.");
-
-                // Clear password field for security
-                passwordField.clear();
+                
+                // Clear password fields for security
+                clearPassword();
             } else {
                 logger.warn("Registration failed for username: {}", username);
                 showError("Username already exists. Please choose a different username.");
@@ -186,13 +251,13 @@ public class LoginController {
 
             // Get dashboard controller
             DashboardController dashboardController = loader.getController();
-
+            
             // Pass user to dashboard
             dashboardController.setUser(user);
-
+            
             // Get current stage
             Stage stage = (Stage) loginButton.getScene().getWindow();
-
+            
             // Pass stage to dashboard controller
             dashboardController.setPrimaryStage(stage);
 
@@ -205,8 +270,7 @@ public class LoginController {
 
         } catch (IOException e) {
             logger.error("Failed to load dashboard FXML", e);
-            throw new IOException("Could not load dashboard screen. Make sure dashboard.fxml exists in resources/fxml/",
-                    e);
+            throw new IOException("Could not load dashboard screen. Make sure dashboard.fxml exists in resources/fxml/", e);
         } catch (Exception e) {
             logger.error("Unexpected error loading dashboard", e);
             throw new IOException("Unexpected error loading dashboard: " + e.getMessage(), e);
@@ -219,7 +283,7 @@ public class LoginController {
     private void showError(String message) {
         if (errorLabel != null) {
             errorLabel.setText(message);
-            errorLabel.setStyle("-fx-text-fill: #e74c3c;"); // Red color (matches your FXML)
+            errorLabel.setStyle("-fx-text-fill: #e74c3c;");  // Red color
             logger.debug("Error message displayed: {}", message);
         }
     }
@@ -230,7 +294,7 @@ public class LoginController {
     private void showSuccess(String message) {
         if (errorLabel != null) {
             errorLabel.setText(message);
-            errorLabel.setStyle("-fx-text-fill: #27ae60;"); // Green color
+            errorLabel.setStyle("-fx-text-fill: #27ae60;");  // Green color
             logger.debug("Success message displayed: {}", message);
         }
     }
