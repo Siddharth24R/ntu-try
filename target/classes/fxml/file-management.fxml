@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Text?>
+
+<BorderPane xmlns="http://javafx.com/javafx/20.0.1" 
+            xmlns:fx="http://javafx.com/fxml/1" 
+            fx:controller="com.ntu.loadbalancer.controllers.FileManagementController"
+            prefHeight="600.0" prefWidth="900.0"
+            styleClass="root">
+
+    <!-- Top Section - Title and User Info -->
+    <top>
+        <VBox spacing="10" styleClass="header-section">
+            <padding>
+                <Insets top="20" right="20" bottom="10" left="20"/>
+            </padding>
+            
+            <HBox alignment="CENTER_LEFT" spacing="10">
+                <Text text="📁 File Management" styleClass="title-text"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="userInfoLabel" text="User: admin (Admin)" styleClass="user-info"/>
+            </HBox>
+            
+            <Separator/>
+        </VBox>
+    </top>
+
+    <!-- Center Section - File List and Controls -->
+    <center>
+        <VBox spacing="15" styleClass="content-section">
+            <padding>
+                <Insets top="20" right="20" bottom="20" left="20"/>
+            </padding>
+
+            <!-- Action Buttons -->
+            <HBox spacing="10" alignment="CENTER_LEFT">
+                <Button fx:id="createFileButton" text="➕ Create New File" 
+                        onAction="#handleCreateFile" styleClass="primary-button"/>
+                <Button fx:id="editFileButton" text="✏️ Edit File" 
+                        onAction="#handleEditFile" styleClass="secondary-button" disable="true"/>
+                <Button fx:id="deleteFileButton" text="🗑️ Delete File" 
+                        onAction="#handleDeleteFile" styleClass="danger-button" disable="true"/>
+                <Button fx:id="shareFileButton" text="🔗 Share File" 
+                        onAction="#handleShareFile" styleClass="secondary-button" disable="true"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="refreshButton" text="🔄 Refresh" 
+                        onAction="#handleRefresh" styleClass="secondary-button"/>
+            </HBox>
+
+            <!-- Files TableView -->
+            <TableView fx:id="filesTableView" VBox.vgrow="ALWAYS">
+                <columns>
+                    <TableColumn fx:id="fileIdColumn" text="ID" prefWidth="50"/>
+                    <TableColumn fx:id="filenameColumn" text="Filename" prefWidth="250"/>
+                    <TableColumn fx:id="fileSizeColumn" text="Size" prefWidth="100"/>
+                    <TableColumn fx:id="ownerColumn" text="Owner" prefWidth="150"/>
+                    <TableColumn fx:id="createdAtColumn" text="Created" prefWidth="150"/>
+                    <TableColumn fx:id="updatedAtColumn" text="Modified" prefWidth="150"/>
+                </columns>
+                <placeholder>
+                    <Label text="No files found. Click 'Create New File' to get started!"/>
+                </placeholder>
+            </TableView>
+
+            <!-- Status Bar -->
+            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="status-bar">
+                <Label fx:id="statusLabel" text="Ready"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="fileCountLabel" text="Total files: 0"/>
+            </HBox>
+        </VBox>
+    </center>
+
+    <!-- Bottom Section - Back Button -->
+    <bottom>
+        <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="footer-section">
+            <padding>
+                <Insets top="10" right="20" bottom="20" left="20"/>
+            </padding>
+            <Button text="← Back to Dashboard" onAction="#handleBackToDashboard" 
+                    styleClass="secondary-button"/>
+        </HBox>
+    </bottom>
+
+</BorderPane>

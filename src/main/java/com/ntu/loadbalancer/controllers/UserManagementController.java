@@ -1,5 +1,4 @@
 package com.ntu.loadbalancer.controllers;
-
 import com.ntu.loadbalancer.database.SQLiteManager;
 import com.ntu.loadbalancer.models.Role;
 import com.ntu.loadbalancer.models.User;

@@ -16,6 +16,8 @@ import java.util.List;
  * Handles local caching and offline functionality
  * 
  * This satisfies requirements #1, #2, and #10 (Pass level)
+ * 
+ * UPDATED: Added getConnection() method and file tables
  */
 public class SQLiteManager {
 
@@ -50,6 +52,16 @@ public class SQLiteManager {
             instance = new SQLiteManager();
         }
         return instance;
+    }
+
+    /**
+     * Get the database connection
+     * Used by DAO classes (FileDAO, UserDAO) to interact with database
+     * 
+     * @return Connection object
+     */
+    public Connection getConnection() {
+        return connection;
     }
 
     /**
@@ -90,10 +102,40 @@ public class SQLiteManager {
                     )
                 """;
 
+        // NEW TABLES FOR FILE MANAGEMENT (Requirements #3 and #4)
+        String createFilesTableNew = """
+                    CREATE TABLE IF NOT EXISTS files (
+                        file_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        filename TEXT NOT NULL,
+                        owner_id INTEGER NOT NULL,
+                        content TEXT,
+                        file_size INTEGER DEFAULT 0,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (owner_id) REFERENCES users_cache(user_id) ON DELETE CASCADE
+                    )
+                """;
+
+        String createFilePermissionsTable = """
+                    CREATE TABLE IF NOT EXISTS file_permissions (
+                        permission_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        file_id INTEGER NOT NULL,
+                        user_id INTEGER NOT NULL,
+                        can_read BOOLEAN DEFAULT 1,
+                        can_write BOOLEAN DEFAULT 0,
+                        granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (file_id) REFERENCES files(file_id) ON DELETE CASCADE,
+                        FOREIGN KEY (user_id) REFERENCES users_cache(user_id) ON DELETE CASCADE,
+                        UNIQUE(file_id, user_id)
+                    )
+                """;
+
         try (Statement stmt = connection.createStatement()) {
             stmt.execute(createUsersTable);
             stmt.execute(createFilesTable);
             stmt.execute(createPendingOpsTable);
+            stmt.execute(createFilesTableNew); // NEW!
+            stmt.execute(createFilePermissionsTable); // NEW!
             logger.info("Database tables created successfully");
         }
     }

@@ -1,21 +1,27 @@
 package com.ntu.loadbalancer.controllers;
+
 import com.ntu.loadbalancer.models.User;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+
 import java.io.IOException;
 
 /**
  * Controller for the Dashboard screen
  * Displays after successful login
  * Shows different options based on user role
+ * 
+ * SOFT40051 - Advanced Software Engineering
+ * Student ID: N1431074
  */
 public class DashboardController {
 
@@ -60,6 +66,14 @@ public class DashboardController {
         this.currentUser = user;
         updateUI();
     }
+    
+    /**
+     * Set the current user (alternative method name for compatibility)
+     */
+    public void setCurrentUser(User user) {
+        this.currentUser = user;
+        updateUI();
+    }
 
     /**
      * Set the primary stage
@@ -88,17 +102,32 @@ public class DashboardController {
 
     /**
      * Handle File Management button click
+     * Opens the file management screen - NOW FULLY FUNCTIONAL!
      */
     @FXML
     private void handleFileManagement() {
         logger.info("File Management button clicked");
-        showComingSoonDialog("File Management",
-                "File Management feature will be implemented soon.\n\n" +
-                        "This will include:\n" +
-                        "- Upload files\n" +
-                        "- Download files\n" +
-                        "- Delete files\n" +
-                        "- Share files with other users");
+        
+        try {
+            // Load file management FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/file-management.fxml"));
+            Parent root = loader.load();
+            
+            // Get controller and pass current user
+            FileManagementController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+            
+            // Get current stage and switch scene
+            Stage stage = (Stage) fileManagementButton.getScene().getWindow();
+            stage.setScene(new Scene(root));
+            stage.setTitle("File Management - Cloud Load Balancer");
+            
+            logger.info("Navigated to file management screen");
+            
+        } catch (IOException e) {
+            logger.error("Error opening file management", e);
+            showErrorDialog("Navigation Error", "Failed to open file management: " + e.getMessage());
+        }
     }
 
     /**
@@ -198,17 +227,10 @@ public class DashboardController {
      * Show "Coming Soon" dialog
      */
     private void showComingSoonDialog(String title, String message) {
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-                javafx.scene.control.Alert.AlertType.INFORMATION);
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle("Coming Soon");
         alert.setHeaderText(title);
         alert.setContentText(message);
-
-        // Add icon
-        Stage stage = (Stage) alert.getDialogPane().getScene().getWindow();
-        stage.getIcons().add(new javafx.scene.image.Image(
-                getClass().getResourceAsStream("/images/info-icon.png")));
-
         alert.showAndWait();
     }
 
@@ -216,8 +238,7 @@ public class DashboardController {
      * Show error dialog
      */
     private void showErrorDialog(String title, String message) {
-        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(
-                javafx.scene.control.Alert.AlertType.ERROR);
+        Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);
         alert.setContentText(message);

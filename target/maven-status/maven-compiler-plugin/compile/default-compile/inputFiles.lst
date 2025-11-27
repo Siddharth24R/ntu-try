@@ -4,6 +4,9 @@ A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalan
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\models\Role.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\database\SQLiteManager.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\models\User.java
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\database\FileDAO.java
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\models\File.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\Main.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\utils\DatabaseUtil.java
+A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\controllers\FileManagementController.java
 A:\Projects\VS - Code\Building\cloud-loadbalance\src\main\java\com\ntu\loadbalancer\controllers\DashboardController.java

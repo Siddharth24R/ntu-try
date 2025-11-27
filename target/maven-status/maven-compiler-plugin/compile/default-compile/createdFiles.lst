@@ -1,9 +1,13 @@
+com\ntu\loadbalancer\models\File.class
 com\ntu\loadbalancer\controllers\UserManagementController$UserTableRow.class
 com\ntu\loadbalancer\Main.class
 com\ntu\loadbalancer\controllers\UserManagementController.class
 com\ntu\loadbalancer\models\User.class
 com\ntu\loadbalancer\utils\DatabaseUtil.class
+com\ntu\loadbalancer\database\FileDAO.class
 com\ntu\loadbalancer\models\Role.class
+com\ntu\loadbalancer\controllers\FileManagementController$ShareFileResult.class
+com\ntu\loadbalancer\controllers\FileManagementController.class
 com\ntu\loadbalancer\security\PasswordUtil.class
 com\ntu\loadbalancer\controllers\LoginController.class
 com\ntu\loadbalancer\database\SQLiteManager.class

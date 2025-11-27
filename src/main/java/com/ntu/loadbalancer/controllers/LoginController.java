@@ -1,5 +1,4 @@
 package com.ntu.loadbalancer.controllers;
-
 import com.ntu.loadbalancer.database.SQLiteManager;
 import com.ntu.loadbalancer.models.User;
 import javafx.fxml.FXML;
