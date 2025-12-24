@@ -1,0 +1,15 @@
+{
+  "mysqlOptions": {
+    "authProtocol": "default",
+    "enableSsl": "Disabled"
+  },
+  "ssh": "Disabled",
+  "previewLimit": 50,
+  "server": "localhost",
+  "port": 3306,
+  "driver": "MySQL",
+  "name": "loadbalancer",
+  "database": "loadbalancer_db",
+  "username": "root",
+  "password": "Sidd@12345"
+}

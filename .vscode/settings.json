@@ -8,12 +8,12 @@
             "ssh": "Disabled",
             "previewLimit": 50,
             "server": "localhost",
-            "port": 3306,
+            "port": 3307,
             "driver": "MySQL",
             "name": "loadbalancer",
             "database": "loadbalancer_db",
             "username": "root",
-            "password": "root"
+            "password": "Sidd@12345"
         }
     ]
 }

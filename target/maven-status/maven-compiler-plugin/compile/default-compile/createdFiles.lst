@@ -4,6 +4,7 @@ com\ntu\loadbalancer\controllers\LoadBalancerController$1.class
 com\ntu\loadbalancer\models\FileItem.class
 com\ntu\loadbalancer\services\RequestSchedulerService.class
 com\ntu\loadbalancer\database\ServerDAO.class
+com\ntu\loadbalancer\services\RealDockerMetricsCollector.class
 com\ntu\loadbalancer\database\UserDAO.class
 com\ntu\loadbalancer\controllers\DashboardController.class
 com\ntu\loadbalancer\models\File.class
@@ -11,6 +12,8 @@ com\ntu\loadbalancer\services\HealthCheckScheduler.class
 com\ntu\loadbalancer\models\User.class
 com\ntu\loadbalancer\debug\DatabaseDebug.class
 com\ntu\loadbalancer\database\FileDAO.class
+com\ntu\loadbalancer\services\FileLockManager$FileOperation.class
+com\ntu\loadbalancer\services\FileLockManager.class
 com\ntu\loadbalancer\controllers\ShareDialogController.class
 com\ntu\loadbalancer\controllers\FileManagementController.class
 com\ntu\loadbalancer\controllers\LoadBalancerController$2.class
@@ -26,6 +29,7 @@ com\ntu\loadbalancer\services\FileService.class
 com\ntu\loadbalancer\database\FolderDAO.class
 com\ntu\loadbalancer\models\Role.class
 com\ntu\loadbalancer\controllers\LoadBalancerController$3.class
+com\ntu\loadbalancer\services\RealDockerMetricsCollector$ContainerMetrics.class
 com\ntu\loadbalancer\security\PasswordUtil.class
 com\ntu\loadbalancer\controllers\LoginController.class
 com\ntu\loadbalancer\database\SQLiteManager.class
