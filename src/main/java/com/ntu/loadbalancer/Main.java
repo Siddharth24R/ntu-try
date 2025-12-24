@@ -1,4 +1,5 @@
 /** 
+ 
 # Make sure you're in the project directory
 # Clean, compile, and run the JavaFX application
 # Remove-Item 
@@ -9,6 +10,7 @@ Remove-Item loadbalancer.db -Force
 & "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
 # Enter password when prompted:
 MySql-pass:Sidd@12345
+
 **/
 
 package com.ntu.loadbalancer;
