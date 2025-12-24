@@ -64,10 +64,10 @@ public class RequestSchedulerService {
         this.scheduler = Executors.newScheduledThreadPool(1);
 
         try {
-            // Connect to MySQL - MUST use 127.0.0.1:3307 for Docker MySQL
-            String url = "jdbc:mysql://127.0.0.1:3307/loadbalancer_db";  // Port 3307 (Docker MySQL)
+            // Connect to MySQL database
+            String url = "jdbc:mysql://localhost:3306/loadbalancer_db";
             String user = "root";
-            String password = "root";
+            String password = "Sidd@12345";
             Connection connection = DriverManager.getConnection(url, user, password);
 
             this.serverDAO = new ServerDAO(connection);
@@ -331,41 +331,59 @@ public class RequestSchedulerService {
     }
 
     /**
-     * Start async processing simulation
-     * Simulates 1-5 second processing delay, then marks COMPLETED
+     * Start async processing with REAL file locking (Semaphore-based concurrency control)
+     * Uses FileLockManager to prevent simultaneous operations on same file
      *
      * @param request Request being processed
      * @param server Server processing the request
      */
     private void startAsyncProcessing(QueuedRequest request, Server server) {
-        // Simulate processing in background thread
+        // Process in background thread with REAL file locking
         new Thread(() -> {
+            FileLockManager lockManager = FileLockManager.getInstance();
+            String filename = request.getFilename();
+
             try {
-                // Calculate processing time (1-5 seconds)
-                int processingTime = MIN_PROCESSING_TIME_MS +
-                    random.nextInt(MAX_PROCESSING_TIME_MS - MIN_PROCESSING_TIME_MS);
+                // Use REAL Semaphore-based file locking
+                lockManager.executeWithLock(filename, () -> {
+                    // Calculate processing time based on estimated_time (or use default)
+                    int processingTime = request.getEstimatedTime() > 0
+                        ? request.getEstimatedTime() * 1000  // Convert seconds to milliseconds
+                        : MIN_PROCESSING_TIME_MS + random.nextInt(MAX_PROCESSING_TIME_MS - MIN_PROCESSING_TIME_MS);
 
-                logger.debug("Simulating processing of request {} on server {} for {}ms",
-                    request.getRequestId(), server.getServerId(), processingTime);
+                    logger.info("✓ Lock acquired for {} - Processing request {} on server {} (estimated: {}ms)",
+                        filename, request.getRequestId(), server.getServerId(), processingTime);
 
-                // Sleep to simulate processing
-                Thread.sleep(processingTime);
+                    // Update status to PROCESSING in database
+                    requestQueueDAO.updateRequestStatus(request.getRequestId(), "PROCESSING");
 
-                // Mark as completed
-                boolean success = requestQueueDAO.completeRequest(request.getRequestId());
+                    // Simulate file operation (in production: actual file I/O)
+                    Thread.sleep(processingTime);
 
-                if (success) {
-                    logger.info("Request {} completed successfully on server {} (took {}ms)",
-                        request.getRequestId(), server.getServerId(), processingTime);
-                } else {
-                    logger.error("Failed to mark request {} as completed", request.getRequestId());
-                }
+                    // Mark as completed in database
+                    boolean success = requestQueueDAO.completeRequest(request.getRequestId());
 
-            } catch (InterruptedException e) {
-                logger.error("Request processing interrupted for request {}", request.getRequestId(), e);
-                Thread.currentThread().interrupt();
+                    if (success) {
+                        logger.info("✓ Request {} completed successfully on server {} (took {}ms)",
+                            request.getRequestId(), server.getServerId(), processingTime);
+                    } else {
+                        logger.error("✗ Failed to mark request {} as completed", request.getRequestId());
+                    }
+                });
+
+                logger.info("✓ Lock released for {} - Request {} finished",
+                    filename, request.getRequestId());
+
             } catch (Exception e) {
-                logger.error("Error processing request {}", request.getRequestId(), e);
+                logger.error("✗ Error processing request {} (file: {}): {}",
+                    request.getRequestId(), filename, e.getMessage());
+
+                // Mark request as FAILED
+                try {
+                    requestQueueDAO.updateRequestStatus(request.getRequestId(), "FAILED");
+                } catch (Exception dbError) {
+                    logger.error("Failed to update request status to FAILED", dbError);
+                }
             }
         }, "RequestProcessor-" + request.getRequestId()).start();
     }

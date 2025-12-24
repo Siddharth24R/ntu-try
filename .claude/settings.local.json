@@ -38,7 +38,9 @@
       "Bash(\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -pSidd@12345 -h localhost -P 3306 -e \"SHOW DATABASES;\")",
       "Bash(\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -pSidd@12345 -h localhost -P 3306 -e \"USE loadbalancer_db; SHOW TABLES;\")",
       "Bash(\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -pSidd@12345 -h localhost -P 3307 -e \"SHOW DATABASES;\")",
-      "Bash(\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -pSidd@12345 -h localhost -P 3306 -e \"USE loadbalancer_db; SELECT COUNT\\(*\\) AS ServerCount FROM server_registry; SELECT COUNT\\(*\\) AS UserCount FROM users; SELECT config_value AS CurrentAlgorithm FROM load_balancer_config WHERE config_key=''scheduling_algorithm'';\")"
+      "Bash(\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -pSidd@12345 -h localhost -P 3306 -e \"USE loadbalancer_db; SELECT COUNT\\(*\\) AS ServerCount FROM server_registry; SELECT COUNT\\(*\\) AS UserCount FROM users; SELECT config_value AS CurrentAlgorithm FROM load_balancer_config WHERE config_key=''scheduling_algorithm'';\")",
+      "Bash(docker --version:*)",
+      "Bash(\"C:\\\\Program Files\\\\MySQL\\\\MySQL Server 8.0\\\\bin\\\\mysql.exe\" -u root -pSidd@12345 -h localhost -P 3306 -e \"USE loadbalancer_db; SELECT COUNT\\(*\\) AS ServerCount FROM server_registry; SELECT COUNT\\(*\\) AS RequestCount FROM request_queue; SELECT config_value AS Algorithm FROM load_balancer_config WHERE config_key=''scheduling_algorithm'';\")"
     ],
     "deny": [],
     "ask": []

@@ -2,6 +2,7 @@ package com.ntu.loadbalancer.services;
 
 import com.ntu.loadbalancer.database.ServerDAO;
 import com.ntu.loadbalancer.models.Server;
+import com.ntu.loadbalancer.services.RealDockerMetricsCollector.ContainerMetrics;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -42,6 +43,8 @@ public class HealthCheckScheduler {
 
     private final ScheduledExecutorService scheduler;
     private final ServerDAO serverDAO;
+    private final RealDockerMetricsCollector metricsCollector;
+    private final RealHealthCheckService healthCheckService;
     private final Random random = new Random();
 
     // Configuration
@@ -68,25 +71,14 @@ public class HealthCheckScheduler {
     private boolean isRunning = false;
 
     /**
-     * Inner class to hold Docker container stats
-     */
-    private static class DockerStats {
-        double cpuPercent;
-        double memoryPercent;
-
-        DockerStats(double cpuPercent, double memoryPercent) {
-            this.cpuPercent = cpuPercent;
-            this.memoryPercent = memoryPercent;
-        }
-    }
-
-    /**
      * Private constructor for singleton
      */
     private HealthCheckScheduler() {
         this.scheduler = Executors.newScheduledThreadPool(1);
         this.serverDAO = new ServerDAO();
-        logger.info("HealthCheckScheduler initialized");
+        this.metricsCollector = new RealDockerMetricsCollector();
+        this.healthCheckService = new RealHealthCheckService();
+        logger.info("HealthCheckScheduler initialized with REAL data collectors");
     }
 
     /**
@@ -202,13 +194,18 @@ public class HealthCheckScheduler {
             long responseTime = System.currentTimeMillis() - startTime;
 
             if (isReachable) {
-                // Server responded - collect metrics
-                // Try to get real Docker stats if it's a container, otherwise simulate
-                DockerStats dockerStats = getDockerStats(server.getEndpoint());
-                double currentCpu = dockerStats != null ? dockerStats.cpuPercent : simulateStableCpuUsage(serverId);
-                double currentMemory = dockerStats != null ? dockerStats.memoryPercent : simulateStableMemoryUsage(serverId);
+                // Server responded - collect REAL metrics from Docker
+                String containerName = extractContainerName(server.getEndpoint());
+                ContainerMetrics metrics = metricsCollector.getRealMetrics(containerName);
+
+                // Use REAL metrics if available, otherwise use fallback simulation
+                double currentCpu = (metrics != null && metrics.isRunning) ? metrics.cpuPercent : simulateStableCpuUsage(serverId);
+                double currentMemory = (metrics != null && metrics.isRunning) ? metrics.memoryPercent : simulateStableMemoryUsage(serverId);
                 double currentLoad = simulateStableLoadPercent(serverId);
                 int activeConnections = simulateActiveConnections();
+
+                logger.debug("Metrics for {} - Real: {}, CPU: {:.1f}%, Memory: {:.1f}%",
+                    containerName, (metrics != null && metrics.isRunning), currentCpu, currentMemory);
 
                 // Add to history
                 addToHistory(responseTimeHistory, serverId, responseTime);
@@ -283,7 +280,7 @@ public class HealthCheckScheduler {
     }
 
     /**
-     * Ping server endpoint to check availability
+     * Ping server endpoint to check availability using REAL health checks
      *
      * @param endpoint Server endpoint URL
      * @return true if server responds, false otherwise
@@ -293,20 +290,15 @@ public class HealthCheckScheduler {
             // Check if it's a Docker container name (no http/https prefix)
             if (!endpoint.startsWith("http://") && !endpoint.startsWith("https://")) {
                 // This is a Docker container name - check if container is running
-                return checkDockerContainerHealth(endpoint);
+                String containerName = endpoint;
+                boolean isRunning = metricsCollector.isContainerRunning(containerName);
+                logger.debug("Docker container {} health: {}", containerName, isRunning ? "RUNNING" : "STOPPED");
+                return isRunning;
             } else {
-                // HTTP/HTTPS endpoint - use traditional ping
-                URL url = new URL(endpoint + "/health"); // Health check endpoint
-                HttpURLConnection connection = (HttpURLConnection) url.openConnection();
-                connection.setRequestMethod("GET");
-                connection.setConnectTimeout(HTTP_TIMEOUT_MS);
-                connection.setReadTimeout(HTTP_TIMEOUT_MS);
-
-                int responseCode = connection.getResponseCode();
-                connection.disconnect();
-
-                // Consider 2xx and 3xx as healthy
-                return responseCode >= 200 && responseCode < 400;
+                // HTTP/HTTPS endpoint - use RealHealthCheckService for actual HTTP ping
+                boolean isHealthy = healthCheckService.pingServer(endpoint);
+                logger.debug("HTTP endpoint {} health: {}", endpoint, isHealthy ? "HEALTHY" : "UNHEALTHY");
+                return isHealthy;
             }
 
         } catch (Exception e) {
@@ -317,90 +309,28 @@ public class HealthCheckScheduler {
     }
 
     /**
-     * Check Docker container health using docker inspect command
+     * Extract container name from endpoint
+     * Examples:
+     *   "file-server-1" → "file-server-1"
+     *   "http://localhost:8081" → "localhost:8081"
      *
-     * @param containerName Docker container name
-     * @return true if container is running, false otherwise
+     * @param endpoint Server endpoint
+     * @return Container name or hostname
      */
-    private boolean checkDockerContainerHealth(String containerName) {
-        try {
-            ProcessBuilder pb = new ProcessBuilder(
-                "docker", "inspect", "-f", "{{.State.Running}}", containerName
-            );
-            Process process = pb.start();
-
-            java.io.BufferedReader reader = new java.io.BufferedReader(
-                new java.io.InputStreamReader(process.getInputStream())
-            );
-
-            String result = reader.readLine();
-            process.waitFor();
-
-            boolean isRunning = "true".equalsIgnoreCase(result);
-            logger.debug("Docker container {} is {}", containerName, isRunning ? "RUNNING" : "STOPPED");
-
-            return isRunning;
-
-        } catch (Exception e) {
-            logger.warn("Failed to check Docker container {}: {}", containerName, e.getMessage());
-            return false;
-        }
-    }
-
-    /**
-     * Get Docker container CPU and memory stats using docker stats command
-     *
-     * @param containerName Docker container name
-     * @return DockerStats object with CPU and memory percentages, or null if failed
-     */
-    private DockerStats getDockerStats(String containerName) {
-        // Only get stats for Docker containers (not HTTP endpoints)
-        if (containerName.startsWith("http://") || containerName.startsWith("https://")) {
-            return null;
+    private String extractContainerName(String endpoint) {
+        if (endpoint == null || endpoint.isEmpty()) {
+            return "";
         }
 
-        try {
-            ProcessBuilder pb = new ProcessBuilder(
-                "docker", "stats", "--no-stream", "--format",
-                "{{.CPUPerc}}\t{{.MemPerc}}", containerName
-            );
-            Process process = pb.start();
-
-            java.io.BufferedReader reader = new java.io.BufferedReader(
-                new java.io.InputStreamReader(process.getInputStream())
-            );
-
-            String result = reader.readLine();
-            process.waitFor();
-
-            if (result != null && !result.isEmpty()) {
-                String[] parts = result.split("\t");
-                if (parts.length == 2) {
-                    // Parse percentages (remove % sign)
-                    double cpu = parsePercentage(parts[0]);
-                    double memory = parsePercentage(parts[1]);
-
-                    logger.debug("Docker stats for {}: CPU={}%, Memory={}%", containerName, cpu, memory);
-                    return new DockerStats(cpu, memory);
-                }
-            }
-
-        } catch (Exception e) {
-            logger.debug("Failed to get Docker stats for {}: {}", containerName, e.getMessage());
+        // If it's an HTTP URL, extract the host:port part
+        if (endpoint.startsWith("http://")) {
+            return endpoint.substring(7); // Remove "http://"
+        } else if (endpoint.startsWith("https://")) {
+            return endpoint.substring(8); // Remove "https://"
         }
 
-        return null;
-    }
-
-    /**
-     * Parse percentage string to double (removes % sign)
-     */
-    private double parsePercentage(String percentStr) {
-        try {
-            return Double.parseDouble(percentStr.replace("%", "").trim());
-        } catch (NumberFormatException e) {
-            return 0.0;
-        }
+        // Otherwise, assume it's already a container name
+        return endpoint;
     }
 
     /**

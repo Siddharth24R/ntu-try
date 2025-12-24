@@ -3,11 +3,13 @@ com\ntu\loadbalancer\models\SharedItemInfo.class
 com\ntu\loadbalancer\controllers\LoadBalancerController$1.class
 com\ntu\loadbalancer\models\FileItem.class
 com\ntu\loadbalancer\services\RequestSchedulerService.class
+com\ntu\loadbalancer\services\RealHealthCheckService.class
 com\ntu\loadbalancer\database\ServerDAO.class
 com\ntu\loadbalancer\services\RealDockerMetricsCollector.class
 com\ntu\loadbalancer\database\UserDAO.class
 com\ntu\loadbalancer\controllers\DashboardController.class
 com\ntu\loadbalancer\models\File.class
+com\ntu\loadbalancer\services\RealHealthCheckService$HealthCheckResult.class
 com\ntu\loadbalancer\services\HealthCheckScheduler.class
 com\ntu\loadbalancer\models\User.class
 com\ntu\loadbalancer\debug\DatabaseDebug.class
@@ -33,7 +35,6 @@ com\ntu\loadbalancer\services\RealDockerMetricsCollector$ContainerMetrics.class
 com\ntu\loadbalancer\security\PasswordUtil.class
 com\ntu\loadbalancer\controllers\LoginController.class
 com\ntu\loadbalancer\database\SQLiteManager.class
-com\ntu\loadbalancer\services\HealthCheckScheduler$DockerStats.class
 com\ntu\loadbalancer\database\ConfigDAO.class
 com\ntu\loadbalancer\utils\WindowManager.class
 com\ntu\loadbalancer\controllers\LoadBalancerController.class
