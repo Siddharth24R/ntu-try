@@ -48,9 +48,9 @@ public class LoadBalancerController {
     private static final Logger logger = LoggerFactory.getLogger(LoadBalancerController.class);
 
     // MySQL connection details (configure these for your environment)
-    private static final String MYSQL_URL = "jdbc:mysql://127.0.0.1:3307/loadbalancer_db";  // Port 3307 (Docker MySQL) - use 127.0.0.1 not localhost
+    private static final String MYSQL_URL = "jdbc:mysql://localhost:3306/loadbalancer_db";  // MySQL Server 8.0 on port 3306
     private static final String MYSQL_USER = "root";
-    private static final String MYSQL_PASSWORD = "root";
+    private static final String MYSQL_PASSWORD = "Sidd@12345";
 
     @FXML private Label userInfoLabel;
     @FXML private Label statusLabel;

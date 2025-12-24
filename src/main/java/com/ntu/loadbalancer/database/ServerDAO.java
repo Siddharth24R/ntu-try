@@ -34,12 +34,12 @@ public class ServerDAO {
      */
     public ServerDAO() {
         try {
-            // Use same connection details as LoadBalancerController - MUST use 127.0.0.1 not localhost
-            String url = "jdbc:mysql://127.0.0.1:3307/loadbalancer_db";  // Port 3307 (Docker MySQL)
+            // Use same connection details as LoadBalancerController
+            String url = "jdbc:mysql://localhost:3306/loadbalancer_db";  // MySQL Server 8.0 on port 3306
             String user = "root";
-            String password = "root";
+            String password = "Sidd@12345";
             this.connection = DriverManager.getConnection(url, user, password);
-            logger.info("ServerDAO created with new MySQL connection on port 3307");
+            logger.info("ServerDAO created with new MySQL connection on port 3306");
         } catch (SQLException e) {
             logger.error("Failed to create ServerDAO connection", e);
             throw new RuntimeException("Cannot initialize ServerDAO", e);
