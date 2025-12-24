@@ -7,6 +7,7 @@ import com.ntu.loadbalancer.models.QueuedRequest;
 import com.ntu.loadbalancer.models.Server;
 import com.ntu.loadbalancer.models.User;
 import com.ntu.loadbalancer.services.HealthCheckScheduler;
+import com.ntu.loadbalancer.services.HostManager;
 import com.ntu.loadbalancer.services.LoadBalancerService;
 import com.ntu.loadbalancer.services.RequestSchedulerService;
 import com.ntu.loadbalancer.utils.WindowManager;
@@ -499,49 +500,239 @@ public class LoadBalancerController {
     }
 
     /**
-     * Add a new server
+     * Add a new server - Shows dialog with Docker container dropdown
      */
     @FXML
     private void handleAddServer() {
-        String endpoint = serverEndpointField.getText().trim();
+        showAddServerDialog();
+    }
 
-        if (endpoint.isEmpty()) {
-            showWarningDialog("Invalid Input", "Please enter a server endpoint.");
-            return;
+    /**
+     * Show Add Server Dialog with Docker container dropdown
+     * Uses HostManager to list running containers via ProcessBuilder
+     */
+    private void showAddServerDialog() {
+        try {
+            // Create dialog
+            Dialog<Server> dialog = new Dialog<>();
+            dialog.setTitle("Add Server");
+            dialog.setHeaderText("Add a new server to the load balancer");
+
+            // Set button types
+            ButtonType addButtonType = new ButtonType("Add Server", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(addButtonType, ButtonType.CANCEL);
+
+            // Create form layout
+            javafx.scene.layout.GridPane grid = new javafx.scene.layout.GridPane();
+            grid.setHgap(10);
+            grid.setVgap(10);
+            grid.setPadding(new javafx.geometry.Insets(20, 150, 10, 10));
+
+            // Docker Container Dropdown
+            ComboBox<String> containerComboBox = new ComboBox<>();
+            containerComboBox.setPromptText("Select Docker container");
+            containerComboBox.setPrefWidth(300);
+
+            // Port input field
+            TextField portField = new TextField("8080");
+            portField.setPromptText("Port number (1-65535)");
+            portField.setPrefWidth(300);
+
+            // Endpoint preview (auto-generated)
+            TextField endpointField = new TextField();
+            endpointField.setPromptText("http://container-name:port");
+            endpointField.setEditable(false);
+            endpointField.setPrefWidth(300);
+            endpointField.setStyle("-fx-background-color: #f0f0f0;");
+
+            // Manual endpoint option
+            CheckBox manualCheckBox = new CheckBox("Enter endpoint manually");
+            TextField manualEndpointField = new TextField();
+            manualEndpointField.setPromptText("http://server:port");
+            manualEndpointField.setPrefWidth(300);
+            manualEndpointField.setDisable(true);
+
+            // Load Docker containers in background
+            javafx.concurrent.Task<List<String>> loadContainersTask = new javafx.concurrent.Task<>() {
+                @Override
+                protected List<String> call() throws Exception {
+                    HostManager hostManager = new HostManager();
+                    return hostManager.listContainers();
+                }
+            };
+
+            loadContainersTask.setOnSucceeded(e -> {
+                List<String> containers = loadContainersTask.getValue();
+                if (containers.isEmpty()) {
+                    containerComboBox.setPromptText("No running containers found");
+                    containerComboBox.setDisable(true);
+                    logToConsole("No running Docker containers found. Enable manual input.");
+                } else {
+                    containerComboBox.getItems().addAll(containers);
+                    logToConsole("Found " + containers.size() + " running Docker containers");
+                }
+            });
+
+            loadContainersTask.setOnFailed(e -> {
+                Throwable error = loadContainersTask.getException();
+                logger.error("Failed to load Docker containers", error);
+                containerComboBox.setPromptText("Docker not available");
+                containerComboBox.setDisable(true);
+                logToConsole("ERROR: Cannot list Docker containers: " + error.getMessage());
+                logToConsole("Enable manual input or check Docker installation");
+            });
+
+            new Thread(loadContainersTask).start();
+
+            // Update endpoint preview when container or port changes
+            Runnable updateEndpoint = () -> {
+                String container = containerComboBox.getValue();
+                String port = portField.getText().trim();
+                if (container != null && !container.isEmpty() && !port.isEmpty()) {
+                    endpointField.setText("http://" + container + ":" + port);
+                } else {
+                    endpointField.setText("");
+                }
+            };
+
+            containerComboBox.setOnAction(e -> updateEndpoint.run());
+            portField.textProperty().addListener((obs, old, newVal) -> updateEndpoint.run());
+
+            // Manual mode toggle
+            manualCheckBox.selectedProperty().addListener((obs, old, newVal) -> {
+                containerComboBox.setDisable(newVal);
+                portField.setDisable(newVal);
+                endpointField.setDisable(newVal);
+                manualEndpointField.setDisable(!newVal);
+            });
+
+            // Add fields to grid
+            grid.add(new Label("Docker Container:"), 0, 0);
+            grid.add(containerComboBox, 1, 0);
+            grid.add(new Label("Port:"), 0, 1);
+            grid.add(portField, 1, 1);
+            grid.add(new Label("Endpoint Preview:"), 0, 2);
+            grid.add(endpointField, 1, 2);
+            grid.add(manualCheckBox, 1, 3);
+            grid.add(new Label("Manual Endpoint:"), 0, 4);
+            grid.add(manualEndpointField, 1, 4);
+
+            dialog.getDialogPane().setContent(grid);
+
+            // Enable/disable Add button based on validation
+            javafx.scene.Node addButton = dialog.getDialogPane().lookupButton(addButtonType);
+            addButton.setDisable(true);
+
+            // Validation
+            Runnable validateInput = () -> {
+                boolean valid = false;
+                if (manualCheckBox.isSelected()) {
+                    String manual = manualEndpointField.getText().trim();
+                    valid = !manual.isEmpty() &&
+                            (manual.startsWith("http://") || manual.startsWith("https://"));
+                } else {
+                    String container = containerComboBox.getValue();
+                    String port = portField.getText().trim();
+                    valid = container != null && !container.isEmpty() &&
+                            !port.isEmpty() && isValidPort(port);
+                }
+                addButton.setDisable(!valid);
+            };
+
+            containerComboBox.valueProperty().addListener((obs, old, newVal) -> validateInput.run());
+            portField.textProperty().addListener((obs, old, newVal) -> validateInput.run());
+            manualEndpointField.textProperty().addListener((obs, old, newVal) -> validateInput.run());
+            manualCheckBox.selectedProperty().addListener((obs, old, newVal) -> validateInput.run());
+
+            // Convert result to Server when Add button is clicked
+            dialog.setResultConverter(dialogButton -> {
+                if (dialogButton == addButtonType) {
+                    String endpoint;
+                    if (manualCheckBox.isSelected()) {
+                        endpoint = manualEndpointField.getText().trim();
+                    } else {
+                        endpoint = endpointField.getText().trim();
+                    }
+
+                    if (!endpoint.isEmpty()) {
+                        Server server = new Server(endpoint);
+                        server.setStatus("UNKNOWN");
+                        server.setRegisteredAt(new Timestamp(System.currentTimeMillis()));
+                        return server;
+                    }
+                }
+                return null;
+            });
+
+            // Show dialog and process result
+            Optional<Server> result = dialog.showAndWait();
+
+            result.ifPresent(server -> {
+                String endpoint = server.getEndpoint();
+                logToConsole("Adding server: " + endpoint);
+
+                // Check if server already exists
+                if (serverDAO != null) {
+                    try {
+                        List<Server> existingServers = serverDAO.getAllServers();
+                        boolean exists = existingServers.stream()
+                                .anyMatch(s -> s.getEndpoint().equalsIgnoreCase(endpoint));
+
+                        if (exists) {
+                            showWarningDialog("Duplicate Server",
+                                "Server with endpoint " + endpoint + " already exists.");
+                            logToConsole("ERROR: Server already exists: " + endpoint);
+                            return;
+                        }
+                    } catch (Exception e) {
+                        logger.error("Error checking existing servers", e);
+                    }
+
+                    // Add to database
+                    if (serverDAO.addServer(server)) {
+                        logToConsole("✓ Server added to database: " + endpoint);
+
+                        // Register with load balancer service
+                        if (lbService != null && lbService.registerServer(endpoint)) {
+                            logToConsole("✓ Server registered with load balancer");
+                            showInfoDialog("Success", "Server added successfully!\n\n" +
+                                    "Endpoint: " + endpoint + "\n" +
+                                    "Status: " + server.getStatus() + "\n\n" +
+                                    "Health monitoring will begin automatically.");
+                        } else {
+                            logToConsole("⚠ Server added to DB but load balancer registration unavailable");
+                        }
+
+                        // Refresh server list
+                        loadServers();
+
+                    } else {
+                        logToConsole("✗ ERROR: Failed to add server to database");
+                        showErrorDialog("Database Error", "Failed to add server to database.");
+                    }
+                } else {
+                    showErrorDialog("Connection Error", "Database connection not available.");
+                }
+            });
+
+        } catch (Exception e) {
+            logger.error("Error showing add server dialog", e);
+            logToConsole("ERROR: Failed to show add server dialog: " + e.getMessage());
+            showErrorDialog("Dialog Error", "Failed to show add server dialog: " + e.getMessage());
         }
+    }
 
-        // Validate endpoint format
-        if (!endpoint.startsWith("http://") && !endpoint.startsWith("https://")) {
-            showWarningDialog("Invalid Endpoint", "Endpoint must start with http:// or https://");
-            return;
-        }
-
-        logToConsole("Adding server: " + endpoint);
-
-        // Create server object
-        Server server = new Server(endpoint);
-        server.setStatus("UNKNOWN");
-        server.setRegisteredAt(new Timestamp(System.currentTimeMillis()));
-
-        // Add to database
-        if (serverDAO != null && serverDAO.addServer(server)) {
-            logToConsole("Server added to database: " + endpoint);
-
-            // Register with load balancer service
-            if (lbService.registerServer(endpoint)) {
-                logToConsole("Server registered with load balancer: " + endpoint);
-                showInfoDialog("Server Added", "Server added successfully: " + endpoint);
-            } else {
-                logToConsole("WARNING: Server added to DB but failed to register with load balancer");
-            }
-
-            // Clear input and refresh
-            serverEndpointField.clear();
-            loadServers();
-
-        } else {
-            logToConsole("ERROR: Failed to add server to database");
-            showErrorDialog("Error", "Failed to add server to database.");
+    /**
+     * Validate port number
+     * @param port Port string to validate
+     * @return true if valid port (1-65535)
+     */
+    private boolean isValidPort(String port) {
+        try {
+            int portNum = Integer.parseInt(port);
+            return portNum >= 1 && portNum <= 65535;
+        } catch (NumberFormatException e) {
+            return false;
         }
     }
 

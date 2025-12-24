@@ -1,9 +1,7 @@
 package com.ntu.loadbalancer.database;
-
 import com.ntu.loadbalancer.models.QueuedRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +13,7 @@ import java.util.List;
  * Student ID: N1431074
  * Module: SOFT40051 - Advanced Software Engineering
  */
+
 public class RequestQueueDAO {
 
     private static final Logger logger = LoggerFactory.getLogger(RequestQueueDAO.class);
