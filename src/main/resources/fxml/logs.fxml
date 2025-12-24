@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.text.Font?>
+
+<VBox xmlns="http://javafx.com/javafx/20.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
+      fx:controller="com.ntu.loadbalancer.controllers.LogsController"
+      style="-fx-background-color: linear-gradient(to bottom, #1e3c72, #2a5298);"
+      spacing="15" alignment="TOP_CENTER">
+
+    <padding>
+        <Insets top="20" right="20" bottom="20" left="20"/>
+    </padding>
+
+    <!-- Header -->
+    <HBox alignment="CENTER" spacing="10">
+        <Label text="📊 Logs &amp; Terminal" textFill="WHITE" style="-fx-font-weight: bold;">
+            <font>
+                <Font size="28"/>
+            </font>
+        </Label>
+    </HBox>
+
+    <!-- Main Content Area -->
+    <TabPane fx:id="logsTabPane" prefWidth="1050" prefHeight="580"
+             tabClosingPolicy="UNAVAILABLE"
+             style="-fx-background-color: white; -fx-background-radius: 10;">
+
+        <!-- ========================================== -->
+        <!-- TAB 1: SYSTEM LOGS                         -->
+        <!-- ========================================== -->
+        <Tab text="📋 System Logs">
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white;">
+
+                <!-- Header Section -->
+                <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 0 0 10 0;">
+                    <Label text="System Logs (SLF4J/Logback)" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="refreshSystemLogsBtn" text="🔄 Refresh"
+                           onAction="#loadSystemLogs"
+                           style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                    <Button fx:id="clearSystemLogsBtn" text="🗑️ Clear"
+                           onAction="#clearSystemLogs"
+                           style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                </HBox>
+
+                <!-- Log Display Area -->
+                <TextArea fx:id="systemLogsArea"
+                         editable="false"
+                         prefHeight="500"
+                         wrapText="true"
+                         style="-fx-font-family: 'Courier New'; -fx-font-size: 11px; -fx-control-inner-background: #f5f5f5; -fx-border-color: #ddd; -fx-border-radius: 5;"/>
+
+                <!-- Info Footer -->
+                <HBox alignment="CENTER_LEFT" spacing="5" style="-fx-padding: 5 0 0 0;">
+                    <Label text="ℹ️" style="-fx-font-size: 12px;"/>
+                    <Label text="Displays application logs from SLF4J/Logback. Auto-loads last 100 lines."
+                          style="-fx-text-fill: gray; -fx-font-size: 11px;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: TERMINAL EMULATOR                   -->
+        <!-- ========================================== -->
+        <Tab text="💻 Terminal">
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white;">
+
+                <!-- Header Section -->
+                <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 0 0 10 0;">
+                    <Label text="Terminal Emulator (ProcessBuilder)" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="clearTerminalBtn" text="🗑️ Clear"
+                           onAction="#clearTerminal"
+                           style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                </HBox>
+
+                <!-- Terminal Output Area -->
+                <TextArea fx:id="terminalOutputArea"
+                         editable="false"
+                         prefHeight="420"
+                         wrapText="false"
+                         style="-fx-font-family: 'Courier New'; -fx-font-size: 12px; -fx-background-color: #1a1a1a; -fx-text-fill: #00ff00; -fx-control-inner-background: #1a1a1a; -fx-border-color: #333; -fx-border-radius: 5;"/>
+
+                <!-- Command Input Section -->
+                <HBox spacing="10" alignment="CENTER_LEFT" style="-fx-padding: 10 0 0 0;">
+                    <Label fx:id="terminalPromptLabel" text=">"
+                          style="-fx-font-family: 'Courier New'; -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #2196F3;"/>
+                    <TextField fx:id="terminalInputField"
+                              promptText="Type command here (e.g., ls, dir, whoami, docker ps)..."
+                              HBox.hgrow="ALWAYS"
+                              style="-fx-font-family: 'Courier New'; -fx-font-size: 12px; -fx-background-radius: 5; -fx-border-color: #2196F3; -fx-border-radius: 5;"/>
+                    <Button fx:id="executeBtn" text="▶ Execute"
+                           onAction="#executeCommand"
+                           prefWidth="100"
+                           style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                </HBox>
+
+                <!-- Help Footer -->
+                <VBox spacing="3" style="-fx-padding: 5 0 0 0;">
+                    <HBox spacing="5">
+                        <Label text="💡" style="-fx-font-size: 12px;"/>
+                        <Label text="Supported commands: dir/ls, cd, mkdir, cat/type, cp/copy, mv/move, rm/del, whoami, hostname, date, ps/tasklist"
+                              style="-fx-text-fill: gray; -fx-font-size: 10px;"/>
+                    </HBox>
+                    <HBox spacing="5">
+                        <Label text="🐳" style="-fx-font-size: 12px;"/>
+                        <Label text="Docker commands: docker ps, docker images, docker version | Type 'help' for full command list | Press Enter to execute"
+                              style="-fx-text-fill: gray; -fx-font-size: 10px;"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+        </Tab>
+
+        <!-- ========================================== -->
+        <!-- TAB 3: EVENT LOGS                          -->
+        <!-- ========================================== -->
+        <Tab text="📅 Event Logs">
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white;">
+
+                <!-- Header Section -->
+                <HBox alignment="CENTER_LEFT" spacing="10" style="-fx-padding: 0 0 10 0;">
+                    <Label text="Application Event Logs" style="-fx-font-size: 16px; -fx-font-weight: bold;"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Button fx:id="exportEventLogsBtn" text="📥 Export"
+                           onAction="#exportEventLogs"
+                           style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                    <Button fx:id="clearEventLogsBtn" text="🗑️ Clear"
+                           onAction="#clearEventLogs"
+                           style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                </HBox>
+
+                <!-- Event Log Display Area -->
+                <TextArea fx:id="eventLogsArea"
+                         editable="false"
+                         prefHeight="500"
+                         wrapText="true"
+                         style="-fx-font-family: 'Courier New'; -fx-font-size: 11px; -fx-control-inner-background: #fffef0; -fx-border-color: #ddd; -fx-border-radius: 5;"/>
+
+                <!-- Info Footer -->
+                <HBox alignment="CENTER_LEFT" spacing="5" style="-fx-padding: 5 0 0 0;">
+                    <Label text="ℹ️" style="-fx-font-size: 12px;"/>
+                    <Label text="Tracks user actions and application events. Export logs for audit purposes."
+                          style="-fx-text-fill: gray; -fx-font-size: 11px;"/>
+                </HBox>
+            </VBox>
+        </Tab>
+
+    </TabPane>
+
+    <!-- Bottom Navigation -->
+    <HBox alignment="CENTER" spacing="15" style="-fx-padding: 10 0 0 0;">
+        <Button fx:id="backButton"
+               text="⬅️ Back to Dashboard"
+               onAction="#goBack"
+               prefWidth="200"
+               prefHeight="40"
+               style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 8;"/>
+    </HBox>
+
+</VBox>

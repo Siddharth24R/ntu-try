@@ -1,11 +1,12 @@
 package com.ntu.loadbalancer.controllers;
 
-import java.sql.Timestamp;
-import javafx.scene.layout.GridPane;
 import com.ntu.loadbalancer.database.FileDAO;
 import com.ntu.loadbalancer.database.SQLiteManager;
 import com.ntu.loadbalancer.models.File;
+import com.ntu.loadbalancer.models.SharedFileInfo;
 import com.ntu.loadbalancer.models.User;
+import com.ntu.loadbalancer.services.FileService;
+import com.ntu.loadbalancer.utils.WindowManager;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -14,376 +15,484 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
+import javafx.scene.input.MouseButton;
+import javafx.stage.FileChooser;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
+import java.awt.Desktop;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.Optional;
 
 /**
- * FileManagementController - Handles file management UI
- * 
- * SATISFIES REQUIREMENTS:
- * - Requirement #3: File Management (Create, Update, Delete)
- * - Requirement #4: File Sharing (with read/write permissions)
- * 
+ * FileManagementController - Google Drive style file management
+ * Two-tab system: "My Files" and "Shared With Me"
+ * Supports full permission model (Read, Write, Read+Write)
+ *
  * SOFT40051 - Advanced Software Engineering
  * Student ID: N1431074
  */
 public class FileManagementController {
-
     private static final Logger logger = LoggerFactory.getLogger(FileManagementController.class);
-    private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    // FXML Components
-    @FXML
-    private Label userInfoLabel;
-    @FXML
-    private Label statusLabel;
-    @FXML
-    private Label fileCountLabel;
+    // UI Components
+    @FXML private Label userInfoLabel;
+    @FXML private Label statusLabel;
+    @FXML private Label fileCountLabel;
+    @FXML private TabPane tabPane;
 
-    @FXML
-    private TableView<File> filesTableView;
-    @FXML
-    private TableColumn<File, Integer> fileIdColumn;
-    @FXML
-    private TableColumn<File, String> filenameColumn;
-    @FXML
-    private TableColumn<File, Integer> fileSizeColumn;
-    @FXML
-    private TableColumn<File, Integer> ownerColumn;
-    @FXML
-    private TableColumn<File, String> createdAtColumn;
-    @FXML
-    private TableColumn<File, String> updatedAtColumn;
+    // My Files Tab (Owner View)
+    @FXML private TableView<File> filesTableView;
+    @FXML private TableColumn<File, String> filenameColumn;
+    @FXML private TableColumn<File, String> fileSizeColumn;
+    @FXML private TableColumn<File, String> ownerColumn;
+    @FXML private TableColumn<File, String> createdAtColumn;
+    @FXML private TableColumn<File, String> updatedAtColumn;
+    @FXML private TableColumn<File, String> sharedWithColumn;
 
-    @FXML
-    private Button createFileButton;
-    @FXML
-    private Button editFileButton;
-    @FXML
-    private Button deleteFileButton;
-    @FXML
-    private Button shareFileButton;
-    @FXML
-    private Button refreshButton;
+    // Shared With Me Tab (Recipient View)
+    @FXML private TableView<SharedFileInfo> sharedFilesTableView;
+    @FXML private TableColumn<SharedFileInfo, String> sharedFilenameColumn;
+    @FXML private TableColumn<SharedFileInfo, String> sharedOwnerColumn;
+    @FXML private TableColumn<SharedFileInfo, String> sharedSizeColumn;
+    @FXML private TableColumn<SharedFileInfo, String> sharedPermissionColumn;
+    @FXML private TableColumn<SharedFileInfo, String> sharedCreatedColumn;
+    @FXML private TableColumn<SharedFileInfo, String> sharedUpdatedColumn;
 
-    // Data
     private User currentUser;
-    private FileDAO fileDAO;
-    private ObservableList<File> filesList;
+    private FileService fileService;
+    private final ObservableList<File> filesList = FXCollections.observableArrayList();
+    private final ObservableList<SharedFileInfo> sharedFilesList = FXCollections.observableArrayList();
+    private final FileChooser fileChooser = new FileChooser();
 
-    /**
-     * Initialize the controller
-     * Called automatically by JavaFX after FXML is loaded
-     */
     @FXML
     public void initialize() {
-        logger.info("File management screen initialized");
-
-        // Initialize FileDAO
-        SQLiteManager dbManager = SQLiteManager.getInstance();
-        fileDAO = new FileDAO(dbManager.getConnection());
-
-        // Initialize table columns
+        fileService = new FileService(new FileDAO(SQLiteManager.getInstance().getConnection()));
         setupTableColumns();
+        setupFileChooser();
+        setupDoubleClickHandlers();
 
-        // Setup table selection listener
-        filesTableView.getSelectionModel().selectedItemProperty().addListener(
-                (observable, oldValue, newValue) -> updateButtonStates(newValue));
-
-        // Initialize empty list
-        filesList = FXCollections.observableArrayList();
         filesTableView.setItems(filesList);
+        sharedFilesTableView.setItems(sharedFilesList);
     }
 
     /**
-     * Setup table columns with proper cell value factories
+     * Setup table columns for "My Files" tab
      */
     private void setupTableColumns() {
-        fileIdColumn.setCellValueFactory(new PropertyValueFactory<>("fileId"));
+        // My Files table columns
         filenameColumn.setCellValueFactory(new PropertyValueFactory<>("filename"));
-        fileSizeColumn.setCellValueFactory(new PropertyValueFactory<>("fileSize"));
-        ownerColumn.setCellValueFactory(new PropertyValueFactory<>("ownerId"));
+        fileSizeColumn.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getFormattedSize()));
+        ownerColumn.setCellValueFactory(new PropertyValueFactory<>("ownerUsername"));
+        createdAtColumn.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
+                c.getValue().getCreatedAt().toString().substring(0, 16).replace("T", " ")
+        ));
+        updatedAtColumn.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
+                c.getValue().getUpdatedAt().toString().substring(0, 16).replace("T", " ")
+        ));
+        sharedWithColumn.setCellValueFactory(new PropertyValueFactory<>("sharedWith"));
 
-        // Format dates nicely
-        createdAtColumn.setCellValueFactory(cellData -> {
-            Timestamp timestamp = cellData.getValue().getCreatedAt();
-            return new javafx.beans.property.SimpleStringProperty(
-                    timestamp != null ? new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(timestamp) : "");
+        // Shared With Me table columns
+        sharedFilenameColumn.setCellValueFactory(new PropertyValueFactory<>("filename"));
+        sharedOwnerColumn.setCellValueFactory(new PropertyValueFactory<>("ownerUsername"));
+        sharedSizeColumn.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(c.getValue().getFormattedSize()));
+        sharedPermissionColumn.setCellValueFactory(new PropertyValueFactory<>("permissionLevel"));
+        sharedCreatedColumn.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
+                c.getValue().getCreatedAt().toString().substring(0, 16).replace("T", " ")
+        ));
+        sharedUpdatedColumn.setCellValueFactory(c -> new javafx.beans.property.SimpleStringProperty(
+                c.getValue().getUpdatedAt().toString().substring(0, 16).replace("T", " ")
+        ));
+    }
+
+    /**
+     * Setup file chooser with common file type filters
+     */
+    private void setupFileChooser() {
+        fileChooser.setTitle("Select File");
+        fileChooser.getExtensionFilters().addAll(
+                new FileChooser.ExtensionFilter("All Files", "*.*"),
+                new FileChooser.ExtensionFilter("Images", "*.jpg", "*.jpeg", "*.png", "*.gif", "*.bmp"),
+                new FileChooser.ExtensionFilter("Documents", "*.pdf", "*.doc", "*.docx", "*.txt", "*.rtf"),
+                new FileChooser.ExtensionFilter("Spreadsheets", "*.xls", "*.xlsx", "*.csv"),
+                new FileChooser.ExtensionFilter("Archives", "*.zip", "*.rar", "*.7z", "*.tar", "*.gz")
+        );
+    }
+
+    /**
+     * Setup double-click handlers for both tables
+     * Google Drive behavior: Double-click to open file
+     */
+    private void setupDoubleClickHandlers() {
+        // My Files table - double-click to open
+        filesTableView.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                File selectedFile = filesTableView.getSelectionModel().getSelectedItem();
+                if (selectedFile != null) {
+                    // Owner can always open
+                    openFile(selectedFile.getFilepath(), selectedFile.getFilename());
+                }
+            }
         });
 
-        updatedAtColumn.setCellValueFactory(cellData -> {
-            Timestamp timestamp = cellData.getValue().getUpdatedAt();
-            return new javafx.beans.property.SimpleStringProperty(
-                    timestamp != null ? new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(timestamp) : "");
+        // Shared Files table - double-click to open (with permission check)
+        sharedFilesTableView.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
+                SharedFileInfo selectedFile = sharedFilesTableView.getSelectionModel().getSelectedItem();
+                if (selectedFile != null) {
+                    handleOpenSharedFile();
+                }
+            }
         });
     }
 
     /**
-     * Set the current logged-in user
-     * Called from DashboardController before showing this screen
+     * Set current user and load their files
      */
     public void setCurrentUser(User user) {
         this.currentUser = user;
         userInfoLabel.setText("User: " + user.getUsername() + " (" + user.getRole() + ")");
         loadFiles();
+        loadSharedFiles();
     }
 
     /**
-     * Load files from database
+     * Load user's own files (My Files tab)
      */
     private void loadFiles() {
         try {
-            List<File> files = fileDAO.getFilesByOwner(currentUser.getId());
-            filesList.clear();
-            filesList.addAll(files);
+            List<File> files = "admin".equalsIgnoreCase(currentUser.getRole().toString())
+                    ? fileService.getAllFiles()
+                    : fileService.getUserFiles(currentUser.getId());
 
-            fileCountLabel.setText("Total files: " + files.size());
+            filesList.setAll(files);
+            fileCountLabel.setText("My files: " + files.size() + " | Shared with me: " + sharedFilesList.size());
             statusLabel.setText("Files loaded successfully");
-            logger.info("Loaded {} files for user {}", files.size(), currentUser.getUsername());
-
+            statusLabel.setStyle("-fx-text-fill: green;");
         } catch (Exception e) {
-            logger.error("Error loading files", e);
-            showError("Load Error", "Failed to load files: " + e.getMessage());
+            statusLabel.setText("Error loading files");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            logger.error("Failed to load files", e);
         }
     }
 
     /**
-     * Update button enabled/disabled states based on selection
+     * Load files shared with current user (Shared With Me tab)
      */
-    private void updateButtonStates(File selectedFile) {
-        boolean fileSelected = (selectedFile != null);
-        editFileButton.setDisable(!fileSelected);
-        deleteFileButton.setDisable(!fileSelected);
-        shareFileButton.setDisable(!fileSelected);
-    }
+    private void loadSharedFiles() {
+        try {
+            FileDAO fileDAO = new FileDAO(SQLiteManager.getInstance().getConnection());
+            List<SharedFileInfo> sharedFiles = fileDAO.getSharedFilesWithPermissions(currentUser.getId());
 
-    // ============================================
-    // EVENT HANDLERS
-    // ============================================
-
-    /**
-     * Handle Create New File button click
-     */
-    @FXML
-    private void handleCreateFile() {
-        logger.info("Create file button clicked");
-
-        // Show dialog to get filename and content
-        Dialog<File> dialog = new Dialog<>();
-        dialog.setTitle("Create New File");
-        dialog.setHeaderText("Enter file details");
-
-        // Set up dialog buttons
-        ButtonType createButtonType = new ButtonType("Create", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(createButtonType, ButtonType.CANCEL);
-
-        // Create form fields
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-
-        TextField filenameField = new TextField();
-        filenameField.setPromptText("example.txt");
-        TextArea contentArea = new TextArea();
-        contentArea.setPromptText("Enter file content here...");
-        contentArea.setPrefRowCount(10);
-
-        grid.add(new Label("Filename:"), 0, 0);
-        grid.add(filenameField, 1, 0);
-        grid.add(new Label("Content:"), 0, 1);
-        grid.add(contentArea, 1, 1);
-
-        dialog.getDialogPane().setContent(grid);
-
-        // Convert result when Create button is clicked
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == createButtonType) {
-                String filename = filenameField.getText().trim();
-                String content = contentArea.getText();
-
-                if (filename.isEmpty()) {
-                    showError("Validation Error", "Filename cannot be empty!");
-                    return null;
-                }
-
-                // Create new File object
-                return new File(filename, currentUser.getId(), content);
-            }
-            return null;
-        });
-
-        // Show dialog and handle result
-        Optional<File> result = dialog.showAndWait();
-        result.ifPresent(file -> {
-            File createdFile = fileDAO.createFile(file);
-            if (createdFile != null) {
-                loadFiles(); // Refresh list
-                statusLabel.setText("File created: " + createdFile.getFilename());
-                showInfo("Success", "File created successfully!");
-            } else {
-                showError("Creation Failed", "Failed to create file");
-            }
-        });
-    }
-
-    /**
-     * Handle Edit File button click
-     */
-    @FXML
-    private void handleEditFile() {
-        File selectedFile = filesTableView.getSelectionModel().getSelectedItem();
-        if (selectedFile == null)
-            return;
-
-        logger.info("Edit file button clicked for file: {}", selectedFile.getFilename());
-
-        // Show dialog to edit content
-        Dialog<String> dialog = new Dialog<>();
-        dialog.setTitle("Edit File");
-        dialog.setHeaderText("Edit: " + selectedFile.getFilename());
-
-        ButtonType saveButtonType = new ButtonType("Save", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(saveButtonType, ButtonType.CANCEL);
-
-        TextArea contentArea = new TextArea(selectedFile.getContent());
-        contentArea.setPrefRowCount(15);
-        contentArea.setPrefColumnCount(50);
-
-        dialog.getDialogPane().setContent(contentArea);
-
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == saveButtonType) {
-                return contentArea.getText();
-            }
-            return null;
-        });
-
-        Optional<String> result = dialog.showAndWait();
-        result.ifPresent(newContent -> {
-            boolean success = fileDAO.updateFileContent(selectedFile.getFileId(), newContent);
-            if (success) {
-                loadFiles(); // Refresh list
-                statusLabel.setText("File updated: " + selectedFile.getFilename());
-                showInfo("Success", "File updated successfully!");
-            } else {
-                showError("Update Failed", "Failed to update file");
-            }
-        });
-    }
-
-    /**
-     * Handle Delete File button click
-     */
-    @FXML
-    private void handleDeleteFile() {
-        File selectedFile = filesTableView.getSelectionModel().getSelectedItem();
-        if (selectedFile == null)
-            return;
-
-        logger.info("Delete file button clicked for file: {}", selectedFile.getFilename());
-
-        // Confirm deletion
-        Alert confirmAlert = new Alert(Alert.AlertType.CONFIRMATION);
-        confirmAlert.setTitle("Confirm Deletion");
-        confirmAlert.setHeaderText("Delete file: " + selectedFile.getFilename());
-        confirmAlert.setContentText("Are you sure you want to delete this file? This action cannot be undone.");
-
-        Optional<ButtonType> result = confirmAlert.showAndWait();
-        if (result.isPresent() && result.get() == ButtonType.OK) {
-            boolean success = fileDAO.deleteFile(selectedFile.getFileId());
-            if (success) {
-                loadFiles(); // Refresh list
-                statusLabel.setText("File deleted: " + selectedFile.getFilename());
-                showInfo("Success", "File deleted successfully!");
-            } else {
-                showError("Deletion Failed", "Failed to delete file");
-            }
+            sharedFilesList.setAll(sharedFiles);
+            fileCountLabel.setText("My files: " + filesList.size() + " | Shared with me: " + sharedFiles.size());
+        } catch (Exception e) {
+            statusLabel.setText("Error loading shared files");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            logger.error("Failed to load shared files", e);
         }
     }
 
     /**
-     * Handle Share File button click
-     */
-    @FXML
-    private void handleShareFile() {
-        File selectedFile = filesTableView.getSelectionModel().getSelectedItem();
-        if (selectedFile == null)
-            return;
-
-        logger.info("Share file button clicked for file: {}", selectedFile.getFilename());
-
-        // Show dialog to get user ID and permissions
-        Dialog<ShareFileResult> dialog = new Dialog<>();
-        dialog.setTitle("Share File");
-        dialog.setHeaderText("Share: " + selectedFile.getFilename());
-
-        ButtonType shareButtonType = new ButtonType("Share", ButtonBar.ButtonData.OK_DONE);
-        dialog.getDialogPane().getButtonTypes().addAll(shareButtonType, ButtonType.CANCEL);
-
-        GridPane grid = new GridPane();
-        grid.setHgap(10);
-        grid.setVgap(10);
-
-        TextField userIdField = new TextField();
-        userIdField.setPromptText("User ID");
-        CheckBox readCheckBox = new CheckBox("Can Read");
-        readCheckBox.setSelected(true);
-        CheckBox writeCheckBox = new CheckBox("Can Write");
-
-        grid.add(new Label("User ID:"), 0, 0);
-        grid.add(userIdField, 1, 0);
-        grid.add(readCheckBox, 0, 1, 2, 1);
-        grid.add(writeCheckBox, 0, 2, 2, 1);
-
-        dialog.getDialogPane().setContent(grid);
-
-        dialog.setResultConverter(dialogButton -> {
-            if (dialogButton == shareButtonType) {
-                try {
-                    int userId = Integer.parseInt(userIdField.getText().trim());
-                    return new ShareFileResult(userId, readCheckBox.isSelected(), writeCheckBox.isSelected());
-                } catch (NumberFormatException e) {
-                    showError("Invalid Input", "User ID must be a number!");
-                    return null;
-                }
-            }
-            return null;
-        });
-
-        Optional<ShareFileResult> result = dialog.showAndWait();
-        result.ifPresent(shareResult -> {
-            boolean success = fileDAO.shareFile(
-                    selectedFile.getFileId(),
-                    shareResult.userId,
-                    shareResult.canRead,
-                    shareResult.canWrite);
-
-            if (success) {
-                statusLabel.setText("File shared with user " + shareResult.userId);
-                showInfo("Success", "File shared successfully!");
-            } else {
-                showError("Share Failed", "Failed to share file");
-            }
-        });
-    }
-
-    /**
-     * Handle Refresh button click
+     * Refresh both tables
      */
     @FXML
     private void handleRefresh() {
-        logger.info("Refresh button clicked");
         loadFiles();
+        loadSharedFiles();
     }
 
     /**
-     * Handle Back to Dashboard button click
+     * Upload a new file (owner only, My Files tab)
+     */
+    @FXML
+    private void handleUploadFile() {
+        java.io.File file = fileChooser.showOpenDialog(filesTableView.getScene().getWindow());
+        if (file != null) {
+            try {
+                fileService.uploadFile(file, currentUser);
+                statusLabel.setText("Uploaded: " + file.getName());
+                statusLabel.setStyle("-fx-text-fill: green;");
+                loadFiles();
+            } catch (IOException e) {
+                statusLabel.setText("Upload failed: " + e.getMessage());
+                statusLabel.setStyle("-fx-text-fill: red;");
+                logger.error("Upload failed", e);
+            }
+        }
+    }
+
+    /**
+     * Download selected file from My Files tab
+     */
+    @FXML
+    private void handleDownloadFile() {
+        File selected = filesTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Select a file first");
+            statusLabel.setStyle("-fx-text-fill: orange;");
+            return;
+        }
+
+        downloadFile(selected.getFilepath(), selected.getFilename());
+    }
+
+    /**
+     * Delete file (owner or admin only)
+     */
+    @FXML
+    private void handleDeleteFile() {
+        File selected = filesTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Select a file first");
+            statusLabel.setStyle("-fx-text-fill: orange;");
+            return;
+        }
+
+        // Check permission: only owner or admin can delete
+        if (!"admin".equalsIgnoreCase(currentUser.getRole().toString()) && selected.getOwnerId() != currentUser.getId()) {
+            statusLabel.setText("No permission to delete this file");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION,
+                "Delete '" + selected.getFilename() + "'?",
+                ButtonType.YES, ButtonType.NO);
+
+        if (alert.showAndWait().orElse(ButtonType.NO) == ButtonType.YES) {
+            fileService.deleteFile(selected.getFileId());
+            loadFiles();
+            statusLabel.setText("File deleted");
+            statusLabel.setStyle("-fx-text-fill: green;");
+        }
+    }
+
+    /**
+     * Share file with another user (owner only)
+     */
+    @FXML
+    private void handleShareFile() {
+        File selected = filesTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Select a file to share");
+            statusLabel.setStyle("-fx-text-fill: orange;");
+            return;
+        }
+
+        // Check if current user is the owner
+        if (selected.getOwnerId() != currentUser.getId() && !"admin".equalsIgnoreCase(currentUser.getRole().toString())) {
+            statusLabel.setText("Only the file owner can share");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            return;
+        }
+
+        try {
+            // Load share dialog
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/share-dialog.fxml"));
+            Parent root = loader.load();
+
+            // Get controller and set file
+            ShareDialogController controller = loader.getController();
+            controller.setFile(selected, currentUser);
+
+            // Show dialog
+            Stage dialogStage = new Stage();
+            dialogStage.setTitle("Share File");
+            dialogStage.initModality(Modality.WINDOW_MODAL);
+            dialogStage.initOwner(filesTableView.getScene().getWindow());
+            dialogStage.setScene(new Scene(root));
+            dialogStage.showAndWait();
+
+            // Refresh if share was successful
+            if (controller.isShareSuccessful()) {
+                loadFiles();
+                statusLabel.setText("File shared successfully");
+                statusLabel.setStyle("-fx-text-fill: green;");
+            }
+
+        } catch (IOException e) {
+            statusLabel.setText("Error opening share dialog");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            logger.error("Failed to open share dialog", e);
+        }
+    }
+
+    /**
+     * Rename file (owner or Read+Write permission required)
+     */
+    @FXML
+    private void handleRenameFile() {
+        File selected = filesTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Select a file to rename");
+            statusLabel.setStyle("-fx-text-fill: orange;");
+            return;
+        }
+
+        // Check permission
+        if (selected.getOwnerId() != currentUser.getId() && !"admin".equalsIgnoreCase(currentUser.getRole().toString())) {
+            statusLabel.setText("Only the file owner can rename");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            return;
+        }
+
+        TextInputDialog dialog = new TextInputDialog(selected.getFilename());
+        dialog.setTitle("Rename File");
+        dialog.setHeaderText("Rename: " + selected.getFilename());
+        dialog.setContentText("New filename:");
+
+        Optional<String> result = dialog.showAndWait();
+        result.ifPresent(newName -> {
+            if (!newName.trim().isEmpty()) {
+                FileDAO fileDAO = new FileDAO(SQLiteManager.getInstance().getConnection());
+                if (fileDAO.updateFileMetadata(selected.getFileId(), newName.trim())) {
+                    loadFiles();
+                    statusLabel.setText("File renamed successfully");
+                    statusLabel.setStyle("-fx-text-fill: green;");
+                } else {
+                    statusLabel.setText("Failed to rename file");
+                    statusLabel.setStyle("-fx-text-fill: red;");
+                }
+            }
+        });
+    }
+
+    /**
+     * Open/Download shared file (Shared With Me tab)
+     * Checks permissions before allowing access
+     */
+    @FXML
+    private void handleOpenSharedFile() {
+        SharedFileInfo selected = sharedFilesTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Select a file first");
+            statusLabel.setStyle("-fx-text-fill: orange;");
+            return;
+        }
+
+        // Check if user has Read permission
+        if (!selected.canView()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Permission Denied");
+            alert.setHeaderText("Cannot View File");
+            alert.setContentText("You have Write-Only permission. You cannot view this file.");
+            alert.showAndWait();
+            return;
+        }
+
+        // User has Read or Read+Write permission - allow download/open
+        downloadFile(selected.getFilepath(), selected.getFilename());
+    }
+
+    /**
+     * Upload new version of shared file (Write or Read+Write permission required)
+     */
+    @FXML
+    private void handleUploadNewVersion() {
+        SharedFileInfo selected = sharedFilesTableView.getSelectionModel().getSelectedItem();
+        if (selected == null) {
+            statusLabel.setText("Select a file first");
+            statusLabel.setStyle("-fx-text-fill: orange;");
+            return;
+        }
+
+        // Check if user has Write permission
+        if (!selected.canUpload()) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Permission Denied");
+            alert.setHeaderText("Cannot Upload");
+            alert.setContentText("You have Read-Only permission. You cannot upload a new version.");
+            alert.showAndWait();
+            return;
+        }
+
+        // User has Write or Read+Write permission - allow upload
+        java.io.File newFile = fileChooser.showOpenDialog(sharedFilesTableView.getScene().getWindow());
+        if (newFile != null) {
+            try {
+                // Copy new file to replace old file
+                Path sourcePath = newFile.toPath();
+                Path destinationPath = Paths.get(selected.getFilepath());
+
+                Files.copy(sourcePath, destinationPath, StandardCopyOption.REPLACE_EXISTING);
+
+                // Update file metadata in database
+                FileDAO fileDAO = new FileDAO(SQLiteManager.getInstance().getConnection());
+                fileDAO.updateFileMetadata(selected.getFileId(), selected.getFilename());
+
+                statusLabel.setText("New version uploaded successfully");
+                statusLabel.setStyle("-fx-text-fill: green;");
+                loadSharedFiles();
+
+            } catch (IOException e) {
+                statusLabel.setText("Upload failed: " + e.getMessage());
+                statusLabel.setStyle("-fx-text-fill: red;");
+                logger.error("Failed to upload new version", e);
+            }
+        }
+    }
+
+    /**
+     * Helper: Download/open a file
+     */
+    private void downloadFile(String filepath, String filename) {
+        fileChooser.setInitialFileName(filename);
+
+        java.io.File dest = fileChooser.showSaveDialog(filesTableView.getScene().getWindow());
+        if (dest != null) {
+            try {
+                Path sourcePath = Paths.get(filepath);
+                Files.copy(sourcePath, dest.toPath(), StandardCopyOption.REPLACE_EXISTING);
+                statusLabel.setText("Downloaded: " + filename);
+                statusLabel.setStyle("-fx-text-fill: green;");
+            } catch (IOException e) {
+                statusLabel.setText("Download failed: " + e.getMessage());
+                statusLabel.setStyle("-fx-text-fill: red;");
+                logger.error("Download failed", e);
+            }
+        }
+    }
+
+    /**
+     * Helper: Open file with default application (double-click behavior)
+     */
+    private void openFile(String filepath, String filename) {
+        try {
+            // Download to temp directory first
+            Path tempDir = Files.createTempDirectory("cloudload_temp_");
+            Path tempFile = tempDir.resolve(filename);
+
+            // Copy file to temp location
+            Path sourcePath = Paths.get(filepath);
+            Files.copy(sourcePath, tempFile, StandardCopyOption.REPLACE_EXISTING);
+
+            // Open with default application
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().open(tempFile.toFile());
+                statusLabel.setText("Opened: " + filename);
+                statusLabel.setStyle("-fx-text-fill: green;");
+            } else {
+                statusLabel.setText("Cannot open file: Desktop not supported");
+                statusLabel.setStyle("-fx-text-fill: red;");
+            }
+
+        } catch (IOException e) {
+            statusLabel.setText("Error opening file: " + e.getMessage());
+            statusLabel.setStyle("-fx-text-fill: red;");
+            logger.error("Failed to open file", e);
+        }
+    }
+
+    /**
+     * Navigate back to dashboard
      */
     @FXML
     private void handleBackToDashboard() {
@@ -394,54 +503,22 @@ public class FileManagementController {
             DashboardController controller = loader.getController();
             controller.setCurrentUser(currentUser);
 
-            Stage stage = (Stage) refreshButton.getScene().getWindow();
-            stage.setScene(new Scene(root));
+            Stage stage = (Stage) filesTableView.getScene().getWindow();
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.DASHBOARD_WIDTH,
+                WindowManager.DASHBOARD_HEIGHT);
+            WindowManager.applyScene(stage, scene,
+                WindowManager.DASHBOARD_WIDTH,
+                WindowManager.DASHBOARD_HEIGHT);
+            WindowManager.configureStage(stage);
+            stage.setTitle("Dashboard - Cloud Load Balancer");
 
             logger.info("Navigated back to dashboard");
 
-        } catch (Exception e) {
-            logger.error("Error navigating to dashboard", e);
-            showError("Navigation Error", "Failed to return to dashboard");
-        }
-    }
-
-    // ============================================
-    // HELPER METHODS
-    // ============================================
-
-    private void showError(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    private void showInfo(String title, String message) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(message);
-        alert.showAndWait();
-    }
-
-    /**
-     * Inner class to hold share file dialog results
-     */
-    private static class ShareFileResult {
-        int userId;
-        boolean canRead;
-        boolean canWrite;
-
-        ShareFileResult(int userId, boolean canRead, boolean canWrite) {
-            this.userId = userId;
-            this.canRead = canRead;
-            this.canWrite = canWrite;
+        } catch (IOException e) {
+            statusLabel.setText("Error navigating to dashboard");
+            statusLabel.setStyle("-fx-text-fill: red;");
+            logger.error("Failed to navigate to dashboard", e);
         }
     }
 }
-
-
-
-
-

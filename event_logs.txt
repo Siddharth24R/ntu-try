@@ -1,0 +1,4 @@
+[2025-12-21T22:47:03.7504887] Event logs cleared by user: admin
+[2025-12-21T22:47:08.9158252] Event logs exported to: event_logs_export_20251221_224705.txt
+[2025-12-22T00:38:46.135346] User 1 accessed Logs screen
+[2025-12-22T00:48:52.7657659] User admin accessed Logs screen

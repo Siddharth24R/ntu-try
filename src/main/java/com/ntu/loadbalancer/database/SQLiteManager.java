@@ -17,7 +17,7 @@ import java.util.List;
  * 
  * This satisfies requirements #1, #2, and #10 (Pass level)
  * 
- * UPDATED: Added getConnection() method and file tables
+ * UPDATED: Changed files table to use filepath instead of content
  */
 public class SQLiteManager {
 
@@ -66,6 +66,7 @@ public class SQLiteManager {
 
     /**
      * Create database tables if they don't exist
+     * MODIFIED: files table now uses filepath instead of content
      */
     private void initializeTables() throws SQLException {
         String createUsersTable = """
@@ -102,17 +103,48 @@ public class SQLiteManager {
                     )
                 """;
 
-        // NEW TABLES FOR FILE MANAGEMENT (Requirements #3 and #4)
+        // MODIFIED: Changed content to filepath, added folder_id
         String createFilesTableNew = """
                     CREATE TABLE IF NOT EXISTS files (
                         file_id INTEGER PRIMARY KEY AUTOINCREMENT,
                         filename TEXT NOT NULL,
                         owner_id INTEGER NOT NULL,
-                        content TEXT,
+                        folder_id INTEGER,
+                        filepath TEXT NOT NULL,
                         file_size INTEGER DEFAULT 0,
                         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-                        FOREIGN KEY (owner_id) REFERENCES users_cache(user_id) ON DELETE CASCADE
+                        FOREIGN KEY (owner_id) REFERENCES users_cache(user_id) ON DELETE CASCADE,
+                        FOREIGN KEY (folder_id) REFERENCES folders(folder_id) ON DELETE SET NULL
+                    )
+                """;
+
+        // NEW: Folders table
+        String createFoldersTable = """
+                    CREATE TABLE IF NOT EXISTS folders (
+                        folder_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        folder_name TEXT NOT NULL,
+                        owner_id INTEGER NOT NULL,
+                        parent_folder_id INTEGER,
+                        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (owner_id) REFERENCES users_cache(user_id) ON DELETE CASCADE,
+                        FOREIGN KEY (parent_folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE
+                    )
+                """;
+
+        // NEW: Folder permissions table
+        String createFolderPermissionsTable = """
+                    CREATE TABLE IF NOT EXISTS folder_permissions (
+                        permission_id INTEGER PRIMARY KEY AUTOINCREMENT,
+                        folder_id INTEGER NOT NULL,
+                        user_id INTEGER NOT NULL,
+                        can_read BOOLEAN DEFAULT 1,
+                        can_write BOOLEAN DEFAULT 0,
+                        granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+                        FOREIGN KEY (folder_id) REFERENCES folders(folder_id) ON DELETE CASCADE,
+                        FOREIGN KEY (user_id) REFERENCES users_cache(user_id) ON DELETE CASCADE,
+                        UNIQUE(folder_id, user_id)
                     )
                 """;
 
@@ -134,8 +166,22 @@ public class SQLiteManager {
             stmt.execute(createUsersTable);
             stmt.execute(createFilesTable);
             stmt.execute(createPendingOpsTable);
-            stmt.execute(createFilesTableNew); // NEW!
-            stmt.execute(createFilePermissionsTable); // NEW!
+            stmt.execute(createFoldersTable);  // Create folders table first
+            stmt.execute(createFilesTableNew);
+            stmt.execute(createFolderPermissionsTable);
+            stmt.execute(createFilePermissionsTable);
+
+            // MIGRATION: Add folder_id column to existing files table if it doesn't exist
+            try {
+                stmt.execute("ALTER TABLE files ADD COLUMN folder_id INTEGER");
+                logger.info("✅ Migration: Added folder_id column to files table");
+            } catch (SQLException e) {
+                // Column already exists, ignore
+                if (!e.getMessage().contains("duplicate column name")) {
+                    logger.debug("folder_id column already exists in files table");
+                }
+            }
+
             logger.info("Database tables created successfully");
         }
     }
@@ -503,4 +549,4 @@ public class SQLiteManager {
             logger.error("Error closing database connection", e);
         }
     }
-}
+} // <--- THIS CLOSING BRACE WAS MISSING!

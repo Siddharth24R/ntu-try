@@ -1,88 +1,145 @@
 <?xml version="1.0" encoding="UTF-8"?>
-
-<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
-<?import javafx.scene.text.Text?>
+<?import javafx.geometry.Insets?>
 
-<BorderPane xmlns="http://javafx.com/javafx/20.0.1" 
-            xmlns:fx="http://javafx.com/fxml/1" 
-            fx:controller="com.ntu.loadbalancer.controllers.FileManagementController"
-            prefHeight="600.0" prefWidth="900.0"
-            styleClass="root">
+<BorderPane xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+            fx:controller="com.ntu.loadbalancer.controllers.FileManagementControllerV2"
+            style="-fx-background-color: #f5f5f5;">
 
-    <!-- Top Section - Title and User Info -->
+    <!-- TOP: Header with blue gradient -->
     <top>
-        <VBox spacing="10" styleClass="header-section">
-            <padding>
-                <Insets top="20" right="20" bottom="10" left="20"/>
-            </padding>
-            
-            <HBox alignment="CENTER_LEFT" spacing="10">
-                <Text text="📁 File Management" styleClass="title-text"/>
+        <VBox style="-fx-background-color: linear-gradient(to bottom, #1e3c72, #2a5298); -fx-padding: 15;">
+            <HBox alignment="CENTER_LEFT" spacing="15">
+                <Button text="← Back" onAction="#handleBackToDashboard"
+                        style="-fx-background-color: rgba(255,255,255,0.2); -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;"/>
+
+                <Label text="📁 File Management"
+                       style="-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;"/>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="userInfoLabel" text="User: admin (Admin)" styleClass="user-info"/>
+
+                <Label fx:id="userInfoLabel" style="-fx-text-fill: white; -fx-font-weight: bold;"/>
             </HBox>
-            
-            <Separator/>
+
+            <!-- Breadcrumb Navigation -->
+            <HBox fx:id="breadcrumbBox" spacing="5" style="-fx-padding: 10 0 0 0;">
+                <Label fx:id="breadcrumbLabel" text="📂 Root"
+                       style="-fx-text-fill: white; -fx-font-size: 14;"/>
+            </HBox>
         </VBox>
     </top>
 
-    <!-- Center Section - File List and Controls -->
+    <!-- CENTER: Main content area -->
     <center>
-        <VBox spacing="15" styleClass="content-section">
-            <padding>
-                <Insets top="20" right="20" bottom="20" left="20"/>
-            </padding>
+        <VBox spacing="10" style="-fx-padding: 20;">
 
-            <!-- Action Buttons -->
-            <HBox spacing="10" alignment="CENTER_LEFT">
-                <Button fx:id="createFileButton" text="➕ Create New File" 
-                        onAction="#handleCreateFile" styleClass="primary-button"/>
-                <Button fx:id="editFileButton" text="✏️ Edit File" 
-                        onAction="#handleEditFile" styleClass="secondary-button" disable="true"/>
-                <Button fx:id="deleteFileButton" text="🗑️ Delete File" 
-                        onAction="#handleDeleteFile" styleClass="danger-button" disable="true"/>
-                <Button fx:id="shareFileButton" text="🔗 Share File" 
-                        onAction="#handleShareFile" styleClass="secondary-button" disable="true"/>
-                <Region HBox.hgrow="ALWAYS"/>
-                <Button fx:id="refreshButton" text="🔄 Refresh" 
-                        onAction="#handleRefresh" styleClass="secondary-button"/>
+            <!-- Status and File Count -->
+            <HBox spacing="15" alignment="CENTER_LEFT">
+                <Label fx:id="fileCountLabel" text="0 items"
+                       style="-fx-font-size: 14; -fx-text-fill: #555;"/>
+                <Label fx:id="statusLabel"
+                       style="-fx-font-size: 14; -fx-text-fill: green;"/>
             </HBox>
 
-            <!-- Files TableView -->
-            <TableView fx:id="filesTableView" VBox.vgrow="ALWAYS">
-                <columns>
-                    <TableColumn fx:id="fileIdColumn" text="ID" prefWidth="50"/>
-                    <TableColumn fx:id="filenameColumn" text="Filename" prefWidth="250"/>
-                    <TableColumn fx:id="fileSizeColumn" text="Size" prefWidth="100"/>
-                    <TableColumn fx:id="ownerColumn" text="Owner" prefWidth="150"/>
-                    <TableColumn fx:id="createdAtColumn" text="Created" prefWidth="150"/>
-                    <TableColumn fx:id="updatedAtColumn" text="Modified" prefWidth="150"/>
-                </columns>
-                <placeholder>
-                    <Label text="No files found. Click 'Create New File' to get started!"/>
-                </placeholder>
-            </TableView>
+            <!-- Action Toolbar -->
+            <HBox spacing="10" style="-fx-background-color: white; -fx-padding: 10; -fx-background-radius: 5; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 5, 0, 0, 2);">
+                <Button text="📁 New Folder" onAction="#handleCreateFolder"
+                        style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5; -fx-padding: 8 15;"/>
 
-            <!-- Status Bar -->
-            <HBox spacing="10" alignment="CENTER_LEFT" styleClass="status-bar">
-                <Label fx:id="statusLabel" text="Ready"/>
+                <Button text="⬆ Upload File" onAction="#handleUploadFile"
+                        style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5; -fx-padding: 8 15;"/>
+
+                <Separator orientation="VERTICAL"/>
+
+                <Button text="↻ Refresh" onAction="#handleRefresh"
+                        style="-fx-background-color: #9E9E9E; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5; -fx-padding: 8 15;"/>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Label fx:id="fileCountLabel" text="Total files: 0"/>
+
+                <!-- View Toggle -->
+                <ToggleButton fx:id="listViewToggle" text="☰ List View" selected="true"
+                              style="-fx-background-color: #607D8B; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5; -fx-padding: 8 15;"/>
             </HBox>
+
+            <!-- Tab Pane: My Files and Shared With Me -->
+            <TabPane fx:id="tabPane" VBox.vgrow="ALWAYS"
+                     style="-fx-background-color: white; -fx-background-radius: 5;">
+
+                <!-- TAB 1: My Files -->
+                <Tab text="📂 My Files" closable="false">
+                    <VBox spacing="10" style="-fx-padding: 15;">
+
+                        <!-- Files & Folders Table -->
+                        <TableView fx:id="filesTableView" VBox.vgrow="ALWAYS"
+                                   style="-fx-background-color: white;">
+                            <columns>
+                                <TableColumn fx:id="iconColumn" text="" prefWidth="40" sortable="false"/>
+                                <TableColumn fx:id="nameColumn" text="Name" prefWidth="300"/>
+                                <TableColumn fx:id="ownerColumn" text="Owner" prefWidth="120"/>
+                                <TableColumn fx:id="sizeColumn" text="Size" prefWidth="100"/>
+                                <TableColumn fx:id="createdColumn" text="Created" prefWidth="140"/>
+                                <TableColumn fx:id="updatedColumn" text="Modified" prefWidth="140"/>
+                                <TableColumn fx:id="sharedWithColumn" text="Shared With" prefWidth="200"/>
+                            </columns>
+                            <placeholder>
+                                <Label text="No files or folders. Click 'New Folder' or 'Upload File' to get started."
+                                       style="-fx-text-fill: #999;"/>
+                            </placeholder>
+                        </TableView>
+
+                        <!-- Context Actions (shown when item selected) -->
+                        <HBox fx:id="contextActionsBox" spacing="10" style="-fx-padding: 10 0 0 0;">
+                            <Button text="↓ Download" onAction="#handleDownloadFile"
+                                    style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                            <Button text="📁 Move to Folder" onAction="#handleMoveToFolder"
+                                    style="-fx-background-color: #9C27B0; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                            <Button text="✏ Rename" onAction="#handleRenameItem"
+                                    style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                            <Button text="🗑 Delete" onAction="#handleDeleteItem"
+                                    style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                            <Button text="👥 Share" onAction="#handleShareItem"
+                                    style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                        </HBox>
+
+                    </VBox>
+                </Tab>
+
+                <!-- TAB 2: Shared With Me -->
+                <Tab text="👥 Shared With Me" closable="false">
+                    <VBox spacing="10" style="-fx-padding: 15;">
+
+                        <!-- Shared Files Table -->
+                        <TableView fx:id="sharedFilesTableView" VBox.vgrow="ALWAYS"
+                                   style="-fx-background-color: white;">
+                            <columns>
+                                <TableColumn fx:id="sharedIconColumn" text="" prefWidth="40" sortable="false"/>
+                                <TableColumn fx:id="sharedNameColumn" text="Name" prefWidth="300"/>
+                                <TableColumn fx:id="sharedOwnerColumn" text="Owner" prefWidth="120"/>
+                                <TableColumn fx:id="sharedPermissionColumn" text="Permission" prefWidth="120"/>
+                                <TableColumn fx:id="sharedSizeColumn" text="Size" prefWidth="100"/>
+                                <TableColumn fx:id="sharedModifiedColumn" text="Modified" prefWidth="140"/>
+                            </columns>
+                            <placeholder>
+                                <Label text="No files shared with you yet."
+                                       style="-fx-text-fill: #999;"/>
+                            </placeholder>
+                        </TableView>
+
+                        <!-- Shared Files Actions -->
+                        <HBox spacing="10" style="-fx-padding: 10 0 0 0;">
+                            <Button text="👁 Open/Download" onAction="#handleOpenSharedFile"
+                                    style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                            <Button text="⬆ Upload New Version" onAction="#handleUploadNewVersion"
+                                    style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                        </HBox>
+
+                    </VBox>
+                </Tab>
+
+            </TabPane>
+
         </VBox>
     </center>
-
-    <!-- Bottom Section - Back Button -->
-    <bottom>
-        <HBox spacing="10" alignment="CENTER_RIGHT" styleClass="footer-section">
-            <padding>
-                <Insets top="10" right="20" bottom="20" left="20"/>
-            </padding>
-            <Button text="← Back to Dashboard" onAction="#handleBackToDashboard" 
-                    styleClass="secondary-button"/>
-        </HBox>
-    </bottom>
 
 </BorderPane>

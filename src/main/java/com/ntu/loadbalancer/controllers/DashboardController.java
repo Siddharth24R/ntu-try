@@ -1,6 +1,7 @@
 package com.ntu.loadbalancer.controllers;
 
 import com.ntu.loadbalancer.models.User;
+import com.ntu.loadbalancer.utils.WindowManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -43,7 +44,7 @@ public class DashboardController {
     private Button userManagementButton;
 
     @FXML
-    private Button settingsButton;
+    private Button logsButton;
 
     @FXML
     private Button logoutButton;
@@ -94,6 +95,10 @@ public class DashboardController {
             userManagementButton.setVisible(currentUser.isAdmin());
             userManagementButton.setManaged(currentUser.isAdmin());
 
+            // Show/hide Load Balancer button based on role (admin only)
+            loadBalancerButton.setVisible(currentUser.isAdmin());
+            loadBalancerButton.setManaged(currentUser.isAdmin());
+
             logger.info("Dashboard loaded for user: {} ({})",
                     currentUser.getUsername(),
                     currentUser.getRole());
@@ -107,23 +112,29 @@ public class DashboardController {
     @FXML
     private void handleFileManagement() {
         logger.info("File Management button clicked");
-        
+
         try {
-            // Load file management FXML
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/file-management.fxml"));
+            // Load file management FXML - using V2
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/file-management-v2.fxml"));
             Parent root = loader.load();
-            
+
             // Get controller and pass current user
-            FileManagementController controller = loader.getController();
+            FileManagementControllerV2 controller = loader.getController();
             controller.setCurrentUser(currentUser);
-            
-            // Get current stage and switch scene
+
+            // Get current stage and switch scene with consistent sizing
             Stage stage = (Stage) fileManagementButton.getScene().getWindow();
-            stage.setScene(new Scene(root));
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.FILE_MANAGEMENT_WIDTH,
+                WindowManager.FILE_MANAGEMENT_HEIGHT);
+            WindowManager.applyScene(stage, scene,
+                WindowManager.FILE_MANAGEMENT_WIDTH,
+                WindowManager.FILE_MANAGEMENT_HEIGHT);
+            WindowManager.configureStage(stage);
             stage.setTitle("File Management - Cloud Load Balancer");
-            
+
             logger.info("Navigated to file management screen");
-            
+
         } catch (IOException e) {
             logger.error("Error opening file management", e);
             showErrorDialog("Navigation Error", "Failed to open file management: " + e.getMessage());
@@ -132,17 +143,48 @@ public class DashboardController {
 
     /**
      * Handle Load Balancer button click
+     * Only accessible by admin users
      */
     @FXML
     private void handleLoadBalancer() {
         logger.info("Load Balancer button clicked");
-        showComingSoonDialog("Load Balancer",
-                "Load Balancer feature will be implemented soon.\n\n" +
-                        "This will include:\n" +
-                        "- Monitor load distribution\n" +
-                        "- View active containers\n" +
-                        "- Manage scaling policies\n" +
-                        "- View performance metrics");
+
+        // Security check: Only admins can access Load Balancer
+        if (currentUser == null || !currentUser.isAdmin()) {
+            logger.warn("Non-admin user {} attempted to access Load Balancer",
+                currentUser != null ? currentUser.getUsername() : "unknown");
+            showErrorDialog("Access Denied",
+                "You do not have permission to access the Load Balancer.\n\n" +
+                "This feature is only available to administrators.");
+            return;
+        }
+
+        try {
+            // Load Load Balancer FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/loadbalancer.fxml"));
+            Parent root = loader.load();
+
+            // Get controller and pass current user
+            LoadBalancerController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            // Get current stage and switch scene with consistent sizing
+            Stage stage = (Stage) loadBalancerButton.getScene().getWindow();
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.FILE_MANAGEMENT_WIDTH,
+                WindowManager.FILE_MANAGEMENT_HEIGHT);
+            WindowManager.applyScene(stage, scene,
+                WindowManager.FILE_MANAGEMENT_WIDTH,
+                WindowManager.FILE_MANAGEMENT_HEIGHT);
+            WindowManager.configureStage(stage);
+            stage.setTitle("Load Balancer Management - Cloud Load Balancer");
+
+            logger.info("Navigated to Load Balancer management screen");
+
+        } catch (IOException e) {
+            logger.error("Error opening Load Balancer management", e);
+            showErrorDialog("Navigation Error", "Failed to open Load Balancer management: " + e.getMessage());
+        }
     }
 
     /**
@@ -162,14 +204,17 @@ public class DashboardController {
             UserManagementController controller = loader.getController();
             controller.setCurrentUser(currentUser);
 
-            // Create new stage for User Management
+            // Create new stage for User Management with consistent sizing
             Stage userManagementStage = new Stage();
             userManagementStage.setTitle("User Management - Cloud Load Balancer");
             userManagementStage.initModality(Modality.APPLICATION_MODAL);
             userManagementStage.initOwner(primaryStage);
 
-            Scene scene = new Scene(root, 900, 600);
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.USER_MANAGEMENT_WIDTH,
+                WindowManager.USER_MANAGEMENT_HEIGHT);
             userManagementStage.setScene(scene);
+            WindowManager.configureStage(userManagementStage);
 
             logger.info("Opening User Management window");
             userManagementStage.showAndWait();
@@ -181,18 +226,39 @@ public class DashboardController {
     }
 
     /**
-     * Handle Settings button click
+     * Handle Logs button click
+     * Opens the Logs & Terminal screen with system logs, terminal emulator, and event logs
      */
     @FXML
-    private void handleSettings() {
-        logger.info("Settings button clicked");
-        showComingSoonDialog("Settings",
-                "Settings feature will be implemented soon.\n\n" +
-                        "This will include:\n" +
-                        "- Change password\n" +
-                        "- Update profile\n" +
-                        "- Notification preferences\n" +
-                        "- System configuration");
+    private void handleLogs() {
+        logger.info("Logs button clicked by user: {}", currentUser.getUsername());
+
+        try {
+            // Load Logs FXML
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/fxml/logs.fxml"));
+            Parent root = loader.load();
+
+            // Get controller and pass current user
+            LogsController controller = loader.getController();
+            controller.setCurrentUser(currentUser);
+
+            // Get current stage and switch scene with consistent sizing
+            Stage stage = (Stage) logsButton.getScene().getWindow();
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.FILE_MANAGEMENT_WIDTH,
+                WindowManager.FILE_MANAGEMENT_HEIGHT);
+            WindowManager.applyScene(stage, scene,
+                WindowManager.FILE_MANAGEMENT_WIDTH,
+                WindowManager.FILE_MANAGEMENT_HEIGHT);
+            WindowManager.configureStage(stage);
+            stage.setTitle("Logs & Terminal - Cloud Load Balancer");
+
+            logger.info("Navigated to logs screen");
+
+        } catch (IOException e) {
+            logger.error("Error opening logs", e);
+            showErrorDialog("Navigation Error", "Failed to open logs: " + e.getMessage());
+        }
     }
 
     /**
@@ -210,10 +276,15 @@ public class DashboardController {
             // Get the current stage
             Stage stage = (Stage) logoutButton.getScene().getWindow();
 
-            // Set the scene back to login
-            Scene scene = new Scene(root, 500, 600);
-            stage.setScene(scene);
+            // Set the scene back to login with consistent sizing
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.LOGIN_WIDTH,
+                WindowManager.LOGIN_HEIGHT);
+            WindowManager.applyScene(stage, scene,
+                WindowManager.LOGIN_WIDTH,
+                WindowManager.LOGIN_HEIGHT);
             stage.setTitle("Cloud Load Balancer - Login");
+            stage.setResizable(false);  // Login should not be resizable
 
             logger.info("User logged out successfully: {}", currentUser.getUsername());
 

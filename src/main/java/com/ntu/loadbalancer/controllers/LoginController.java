@@ -1,6 +1,7 @@
 package com.ntu.loadbalancer.controllers;
 import com.ntu.loadbalancer.database.SQLiteManager;
 import com.ntu.loadbalancer.models.User;
+import com.ntu.loadbalancer.utils.WindowManager;
 import javafx.fxml.FXML;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -9,7 +10,6 @@ import javafx.scene.control.*;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-
 import java.io.IOException;
 import java.sql.SQLException;
 
@@ -260,9 +260,14 @@ public class LoginController {
             // Pass stage to dashboard controller
             dashboardController.setPrimaryStage(stage);
 
-            // Set new scene
-            Scene scene = new Scene(root, 600, 500);
-            stage.setScene(scene);
+            // Set new scene with consistent sizing
+            Scene scene = WindowManager.createScene(root,
+                WindowManager.DASHBOARD_WIDTH,
+                WindowManager.DASHBOARD_HEIGHT);
+            WindowManager.applyScene(stage, scene,
+                WindowManager.DASHBOARD_WIDTH,
+                WindowManager.DASHBOARD_HEIGHT);
+            WindowManager.configureStage(stage);
             stage.setTitle("Cloud Load Balancer - Dashboard");
 
             logger.info("Dashboard loaded successfully for user: {}", user.getUsername());

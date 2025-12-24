@@ -3,86 +3,95 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.text.Font?>
 
-<VBox xmlns="http://javafx.com/javafx/20.0.1" 
-      xmlns:fx="http://javafx.com/fxml/1" 
+<VBox xmlns="http://javafx.com/javafx/20.0.1"
+      xmlns:fx="http://javafx.com/fxml/1"
       fx:controller="com.ntu.loadbalancer.controllers.DashboardController"
-      alignment="TOP_CENTER" 
-      spacing="20.0" 
-      style="-fx-background-color: linear-gradient(to bottom, #1e3c72, #2a5298);">
-    
+      alignment="CENTER"
+      style="-fx-background-color: linear-gradient(to bottom, #1e3c72, #2a5298); -fx-background-radius: 0;">
+
     <padding>
-        <Insets top="30.0" right="40.0" bottom="30.0" left="40.0"/>
+        <Insets top="40.0" right="40.0" bottom="40.0" left="40.0"/>
     </padding>
 
-    <!-- Welcome Section -->
-    <VBox alignment="CENTER" spacing="5.0">
-        <Label fx:id="welcomeLabel" text="Welcome!" textFill="WHITE" style="-fx-font-weight: bold;">
-            <font>
-                <Font size="28.0"/>
-            </font>
-        </Label>
-        <Label fx:id="roleLabel" text="Role: User" textFill="#CCCCCC">
-            <font>
-                <Font size="14.0"/>
-            </font>
-        </Label>
-    </VBox>
+    <!-- Centered Content Container -->
+    <VBox alignment="CENTER" spacing="20.0" maxWidth="350.0">
 
-    <!-- Separator -->
-    <javafx.scene.control.Separator style="-fx-background-color: rgba(255, 255, 255, 0.3);"/>
+        <!-- Welcome Section -->
+        <VBox alignment="CENTER" spacing="8.0">
+            <Label fx:id="welcomeLabel" text="Welcome!" textFill="WHITE" style="-fx-font-weight: bold;">
+                <font>
+                    <Font size="32.0"/>
+                </font>
+            </Label>
+            <Label fx:id="roleLabel" text="Role: User" textFill="#E0E0E0">
+                <font>
+                    <Font size="15.0"/>
+                </font>
+            </Label>
+        </VBox>
 
-    <!-- Menu Buttons -->
-    <VBox spacing="15.0" alignment="TOP_CENTER" VBox.vgrow="ALWAYS">
-        
-        <Button fx:id="fileManagementButton" 
-                text="📁 File Management" 
-                onAction="#handleFileManagement"
-                maxWidth="300.0" 
-                prefHeight="50.0"
-                style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;">
+        <!-- Separator -->
+        <Separator style="-fx-background-color: rgba(255, 255, 255, 0.3); -fx-pref-height: 2;">
             <VBox.margin>
-                <Insets top="10.0"/>
+                <Insets top="5.0" bottom="5.0"/>
             </VBox.margin>
-        </Button>
+        </Separator>
 
-        <Button fx:id="loadBalancerButton" 
-                text="⚖️ Load Balancer" 
-                onAction="#handleLoadBalancer"
-                maxWidth="300.0" 
-                prefHeight="50.0"
-                style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;"/>
+        <!-- Menu Buttons Container -->
+        <VBox spacing="18.0" alignment="CENTER">
 
-        <Button fx:id="userManagementButton" 
-                text="👥 User Management" 
-                onAction="#handleUserManagement"
-                maxWidth="300.0" 
-                prefHeight="50.0"
-                style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;"
-                visible="false"
-                managed="false"/>
+            <Button fx:id="fileManagementButton"
+                    text="📁 File Management"
+                    onAction="#handleFileManagement"
+                    prefWidth="300.0"
+                    prefHeight="55.0"
+                    style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 8;"/>
 
-        <Button fx:id="settingsButton" 
-                text="⚙️ Settings" 
-                onAction="#handleSettings"
-                maxWidth="300.0" 
+            <Button fx:id="loadBalancerButton"
+                    text="⚖️ Load Balancer"
+                    onAction="#handleLoadBalancer"
+                    prefWidth="300.0"
+                    prefHeight="55.0"
+                    style="-fx-background-color: #2196F3; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 8;"/>
+
+            <Button fx:id="userManagementButton"
+                    text="👥 User Management"
+                    onAction="#handleUserManagement"
+                    prefWidth="300.0"
+                    prefHeight="55.0"
+                    style="-fx-background-color: #FF9800; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 8;"
+                    visible="false"
+                    managed="false"/>
+
+            <Button fx:id="logsButton"
+                    text="📊 Logs &amp; Terminal"
+                    onAction="#handleLogs"
+                    prefWidth="300.0"
+                    prefHeight="55.0"
+                    style="-fx-background-color: #9C27B0; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 8;"/>
+
+        </VBox>
+
+        <!-- Separator before Logout -->
+        <Separator style="-fx-background-color: rgba(255, 255, 255, 0.2); -fx-pref-height: 1;">
+            <VBox.margin>
+                <Insets top="10.0" bottom="5.0"/>
+            </VBox.margin>
+        </Separator>
+
+        <!-- Logout Button -->
+        <Button fx:id="logoutButton"
+                text="🚪 Logout"
+                onAction="#handleLogout"
+                prefWidth="300.0"
                 prefHeight="50.0"
-                style="-fx-background-color: #9E9E9E; -fx-text-fill: white; -fx-font-size: 16px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;"/>
+                style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 8;"/>
 
     </VBox>
-
-    <!-- Logout Button -->
-    <Button fx:id="logoutButton" 
-            text="🚪 Logout" 
-            onAction="#handleLogout"
-            maxWidth="300.0" 
-            prefHeight="45.0"
-            style="-fx-background-color: #f44336; -fx-text-fill: white; -fx-font-size: 15px; -fx-font-weight: bold; -fx-cursor: hand; -fx-background-radius: 5;">
-        <VBox.margin>
-            <Insets top="20.0"/>
-        </VBox.margin>
-    </Button>
 
 </VBox>

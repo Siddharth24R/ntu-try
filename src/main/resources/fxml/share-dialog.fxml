@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.ntu.loadbalancer.controllers.ShareDialogController"
+      spacing="15" style="-fx-padding: 20; -fx-background-color: white;">
+
+    <!-- Dialog Title -->
+    <Label fx:id="fileNameLabel" text="Share File"
+           style="-fx-font-size: 18; -fx-font-weight: bold;" />
+
+    <Separator />
+
+    <!-- User Selection -->
+    <VBox spacing="8">
+        <Label text="Select User to Share With:" style="-fx-font-weight: bold;" />
+        <ComboBox fx:id="userComboBox" prefWidth="300" promptText="Choose a user..." />
+    </VBox>
+
+    <!-- Permission Selection -->
+    <VBox spacing="8">
+        <Label text="Select Permission Level:" style="-fx-font-weight: bold;" />
+
+        <RadioButton fx:id="readOnlyRadio" text="Read Only">
+            <tooltip>
+                <Tooltip text="User can view and download the file" />
+            </tooltip>
+        </RadioButton>
+        <Label text="   → Can view and download the file"
+               style="-fx-text-fill: gray; -fx-font-size: 11;" />
+
+        <RadioButton fx:id="writeOnlyRadio" text="Write Only">
+            <tooltip>
+                <Tooltip text="User can upload new versions but cannot view" />
+            </tooltip>
+        </RadioButton>
+        <Label text="   → Can upload new version, but CANNOT view/download"
+               style="-fx-text-fill: gray; -fx-font-size: 11;" />
+
+        <RadioButton fx:id="readWriteRadio" text="Read + Write">
+            <tooltip>
+                <Tooltip text="User can view, download, upload, and rename" />
+            </tooltip>
+        </RadioButton>
+        <Label text="   → Can view, download, upload new version, and rename"
+               style="-fx-text-fill: gray; -fx-font-size: 11;" />
+    </VBox>
+
+    <!-- Status Label -->
+    <Label fx:id="statusLabel" style="-fx-text-fill: red; -fx-font-weight: bold;" />
+
+    <Separator />
+
+    <!-- Action Buttons -->
+    <HBox spacing="10" alignment="CENTER_RIGHT">
+        <Button fx:id="cancelButton" text="Cancel" onAction="#handleCancel"
+                prefWidth="100" />
+        <Button fx:id="shareButton" text="Share File" onAction="#handleShare"
+                prefWidth="100" style="-fx-background-color: #4CAF50; -fx-text-fill: white; -fx-font-weight: bold;" />
+    </HBox>
+
+</VBox>

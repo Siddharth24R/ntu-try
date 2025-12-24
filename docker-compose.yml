@@ -1,0 +1,178 @@
+version: '3.8'
+
+services:
+  # MySQL Database (Docker - for backend microservice)
+  mysql:
+    image: mysql:8.0
+    container_name: loadbalancer-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: loadbalancer_db
+      MYSQL_USER: loadbalancer
+      MYSQL_PASSWORD: loadbalancer123
+    ports:
+      - "3307:3306"  # Changed to 3307 to avoid conflict with local MySQL on 3306
+    volumes:
+      - mysql_data:/var/lib/mysql
+      # Note: Schema will be auto-created by MYSQL_DATABASE env var
+      # For manual schema loading, use: docker exec -i loadbalancer-mysql mysql -u root -proot loadbalancer_db < database_schema.sql
+    networks:
+      - loadbalancer-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Load Balancer Backend (Spring Boot)
+  loadbalancer:
+    build:
+      context: ./loadbalancer-backend
+      dockerfile: Dockerfile
+    container_name: loadbalancer-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/loadbalancer_db
+      SPRING_DATASOURCE_USERNAME: loadbalancer
+      SPRING_DATASOURCE_PASSWORD: loadbalancer123
+      MQTT_ENABLED: "true"
+      MQTT_BROKER_URL: tcp://mosquitto:1883
+      AUTOSCALING_ENABLED: "true"
+      DOCKER_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      mosquitto:
+        condition: service_started
+    networks:
+      - loadbalancer-network
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock  # For Docker management
+    restart: unless-stopped
+
+  # MQTT Broker (Mosquitto)
+  mosquitto:
+    image: eclipse-mosquitto:2
+    container_name: loadbalancer-mosquitto
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./docker/mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf
+      - mosquitto_data:/mosquitto/data
+      - mosquitto_logs:/mosquitto/log
+    networks:
+      - loadbalancer-network
+    restart: unless-stopped
+
+  # File Server 1
+  file-server-1:
+    build:
+      context: ./file-server
+      dockerfile: Dockerfile
+    container_name: file-server-1
+    environment:
+      SERVER_NAME: file-server-1
+      SERVER_PORT: 8080
+      STORAGE_PATH: /storage
+    ports:
+      - "8081:8080"
+    volumes:
+      - file_storage_1:/storage
+    networks:
+      - loadbalancer-network
+    restart: unless-stopped
+
+  # File Server 2
+  file-server-2:
+    build:
+      context: ./file-server
+      dockerfile: Dockerfile
+    container_name: file-server-2
+    environment:
+      SERVER_NAME: file-server-2
+      SERVER_PORT: 8080
+      STORAGE_PATH: /storage
+    ports:
+      - "8082:8080"
+    volumes:
+      - file_storage_2:/storage
+    networks:
+      - loadbalancer-network
+    restart: unless-stopped
+
+  # File Server 3
+  file-server-3:
+    build:
+      context: ./file-server
+      dockerfile: Dockerfile
+    container_name: file-server-3
+    environment:
+      SERVER_NAME: file-server-3
+      SERVER_PORT: 8080
+      STORAGE_PATH: /storage
+    ports:
+      - "8083:8080"
+    volumes:
+      - file_storage_3:/storage
+    networks:
+      - loadbalancer-network
+    restart: unless-stopped
+
+  # File Server 4
+  file-server-4:
+    build:
+      context: ./file-server
+      dockerfile: Dockerfile
+    container_name: file-server-4
+    environment:
+      SERVER_NAME: file-server-4
+      SERVER_PORT: 8080
+      STORAGE_PATH: /storage
+    ports:
+      - "8084:8080"
+    volumes:
+      - file_storage_4:/storage
+    networks:
+      - loadbalancer-network
+    restart: unless-stopped
+
+  # JavaFX GUI + SQLite (runs on host, connects to backend)
+  # Note: JavaFX desktop application should run on host machine
+  # This service is for reference and testing only
+  # gui:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile.gui
+  #   container_name: loadbalancer-gui
+  #   environment:
+  #     DISPLAY: ${DISPLAY}
+  #     BACKEND_URL: http://loadbalancer:8080
+  #   volumes:
+  #     - ./loadbalancer.db:/app/loadbalancer.db
+  #     - /tmp/.X11-unix:/tmp/.X11-unix
+  #   networks:
+  #     - loadbalancer-network
+  #   depends_on:
+  #     - loadbalancer
+
+volumes:
+  mysql_data:
+    driver: local
+  mosquitto_data:
+    driver: local
+  mosquitto_logs:
+    driver: local
+  file_storage_1:
+    driver: local
+  file_storage_2:
+    driver: local
+  file_storage_3:
+    driver: local
+  file_storage_4:
+    driver: local
+
+networks:
+  loadbalancer-network:
+    driver: bridge

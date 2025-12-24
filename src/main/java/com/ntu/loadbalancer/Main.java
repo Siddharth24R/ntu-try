@@ -1,19 +1,27 @@
 /** 
 # Make sure you're in the project directory
 # Clean, compile, and run the JavaFX application
-
+# Remove-Item 
 cd "A:\Projects\VS - Code\Building\cloud-loadbalance"
 mvn clean javafx:run
+Remove-Item loadbalancer.db -Force
+# Database Credentials
+& "C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe" -u root -p
+# Enter password when prompted:
+MySql-pass:Sidd@12345
 **/
 
 package com.ntu.loadbalancer;
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.ntu.loadbalancer.services.HealthCheckScheduler;
+import com.ntu.loadbalancer.services.RequestSchedulerService;
 
 /**
  * Main application entry point
@@ -55,9 +63,35 @@ public class Main extends Application {
     
     @Override
     public void stop() {
-        logger.info("Application shutting down");
-        // Clean up resources here
-        // Close database connections, MQTT clients, etc.
+        logger.info("Application shutting down...");
+
+        // Stop background health monitoring
+        try {
+            HealthCheckScheduler healthScheduler = HealthCheckScheduler.getInstance();
+            if (healthScheduler != null) {
+                healthScheduler.stop();
+                logger.info("Health check scheduler stopped");
+            }
+        } catch (Exception e) {
+            logger.warn("Health scheduler was not running: {}", e.getMessage());
+        }
+
+        // Stop request scheduler
+        try {
+            RequestSchedulerService requestScheduler = RequestSchedulerService.getInstance();
+            if (requestScheduler != null) {
+                requestScheduler.stop();
+                logger.info("Request scheduler stopped");
+            }
+        } catch (Exception e) {
+            logger.warn("Request scheduler was not running: {}", e.getMessage());
+        }
+
+        // Force exit to ensure all threads are terminated
+        Platform.exit();
+        System.exit(0);
+
+        logger.info("Application shutdown complete");
     }
 
     public static void main(String[] args) {

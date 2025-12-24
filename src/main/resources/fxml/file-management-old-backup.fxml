@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml"
+      fx:controller="com.ntu.loadbalancer.controllers.FileManagementController"
+      spacing="15" style="-fx-padding: 20;">
+
+    <!-- Header -->
+    <Label text="File Management" style="-fx-font-size: 24; -fx-font-weight: bold;" />
+
+    <!-- Top Bar -->
+    <HBox spacing="10">
+        <Button text="← Back to Dashboard" onAction="#handleBackToDashboard" style="-fx-font-weight: bold;" />
+        <Label fx:id="userInfoLabel" style="-fx-font-weight: bold;" />
+        <Region HBox.hgrow="ALWAYS"/>
+        <Button text="Refresh" onAction="#handleRefresh" />
+    </HBox>
+
+    <!-- Status and File Count -->
+    <Label fx:id="statusLabel" style="-fx-text-fill: green;" />
+    <Label fx:id="fileCountLabel" />
+
+    <!-- Tab Pane with Two Tabs -->
+    <TabPane fx:id="tabPane" prefHeight="400" VBox.vgrow="ALWAYS">
+
+        <!-- TAB 1: My Files -->
+        <Tab text="My Files" closable="false">
+            <VBox spacing="10">
+                <!-- My Files Table -->
+                <TableView fx:id="filesTableView" prefHeight="350">
+                    <columns>
+                        <TableColumn fx:id="filenameColumn" text="Filename" prefWidth="200"/>
+                        <TableColumn fx:id="fileSizeColumn" text="Size" prefWidth="100"/>
+                        <TableColumn fx:id="ownerColumn" text="Owner" prefWidth="100"/>
+                        <TableColumn fx:id="createdAtColumn" text="Created" prefWidth="140"/>
+                        <TableColumn fx:id="updatedAtColumn" text="Updated" prefWidth="140"/>
+                        <TableColumn fx:id="sharedWithColumn" text="Shared With" prefWidth="200"/>
+                    </columns>
+                </TableView>
+
+                <!-- My Files Action Buttons -->
+                <HBox spacing="10">
+                    <Button text="Upload File" onAction="#handleUploadFile" />
+                    <Button text="Download" onAction="#handleDownloadFile" />
+                    <Button text="Delete" onAction="#handleDeleteFile" />
+                    <Button text="Share" onAction="#handleShareFile" />
+                    <Button text="Rename" onAction="#handleRenameFile" />
+                </HBox>
+            </VBox>
+        </Tab>
+
+        <!-- TAB 2: Shared With Me -->
+        <Tab text="Shared With Me" closable="false">
+            <VBox spacing="10">
+                <!-- Shared Files Table -->
+                <TableView fx:id="sharedFilesTableView" prefHeight="350">
+                    <columns>
+                        <TableColumn fx:id="sharedFilenameColumn" text="Filename" prefWidth="200"/>
+                        <TableColumn fx:id="sharedOwnerColumn" text="Owner" prefWidth="120"/>
+                        <TableColumn fx:id="sharedSizeColumn" text="Size" prefWidth="100"/>
+                        <TableColumn fx:id="sharedPermissionColumn" text="Permission" prefWidth="120"/>
+                        <TableColumn fx:id="sharedCreatedColumn" text="Created" prefWidth="140"/>
+                        <TableColumn fx:id="sharedUpdatedColumn" text="Updated" prefWidth="140"/>
+                    </columns>
+                </TableView>
+
+                <!-- Shared Files Action Buttons -->
+                <HBox spacing="10">
+                    <Button text="Open/Download" onAction="#handleOpenSharedFile" />
+                    <Button text="Upload New Version" onAction="#handleUploadNewVersion" />
+                </HBox>
+            </VBox>
+        </Tab>
+
+    </TabPane>
+
+</VBox>

@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(Select-Object Name, Status)",
+      "Bash(mysql --version:*)",
+      "Bash(mysql:*)",
+      "Bash(mvn clean compile:*)",
+      "Bash(mvn compile:*)",
+      "Bash(dir:*)",
+      "Bash(docker ps:*)",
+      "Bash(docker stop:*)",
+      "Bash(docker rm:*)",
+      "Bash(docker-compose up:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(docker logs:*)",
+      "Bash(docker-compose down:*)",
+      "Bash(docker-compose:*)",
+      "Bash(curl:*)",
+      "Bash(for port in 8081 8082 8083 8084)",
+      "Bash(do echo \"=== Testing File Server on port $port ===\")",
+      "Bash(done)",
+      "Bash(timeout /t 10)",
+      "Bash(cat:*)",
+      "Bash(mvn javafx:run:*)",
+      "Bash(powershell -Command:*)",
+      "Bash(sc query MySQL80)",
+      "Bash(docker exec:*)",
+      "Bash(jps:*)",
+      "Bash(taskkill:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}
